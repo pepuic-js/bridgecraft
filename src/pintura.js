@@ -1,13 +1,18 @@
 // Apariencia de VectorCraft → rellenos, trazos y degradados de EffectCraft.
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
+  var SIN_EQUIVALENTE = {
+    conic: /*T*/ "degradado cónico sustituido por un color sólido", diamond: /*T*/ "degradado de rombo sustituido por un color sólido",
+    freeform: /*T*/ "degradado libre sustituido por un color sólido", contour: /*T*/ "degradado de contorno sustituido por un color sólido",
+  };
   function un(v) { return Math.min(1, Math.max(0, v)); }
   function num(v, def) { return typeof v === "number" ? v : def; }
   function redondo(v) { return Math.round(v * 1e6) / 1e6; }
 
   function aRgb(c, avisar) {
     if (c.model === "rgb") return [c.r, c.g, c.b];
-    avisar("color " + String(c.model).toUpperCase() + " convertido a RGB");
+    avisar(T("color {0} convertido a RGB", String(c.model).toUpperCase()));
     if (c.model === "gray") { var g = un(1 - c.k); return [g, g, g]; }
     if (c.model === "cmyk") return [c.c, c.m, c.y].map(function (v) { return un((1 - v) * (1 - c.k)); });
     // CIE Lab D50 → sRGB (matriz adaptada con Bradford).
@@ -50,17 +55,17 @@ var BridgeCraft = BridgeCraft || {};
     p.union = UNION[it.join] || 0;
     p.limite = num(it.miter_limit, 10);
     p.guiones = []; p.desfase = 0;
-    if (it.align && it.align !== "Center") avisar("trazo alineado " + (it.align === "Inside" ? "dentro" : "fuera") + " centrado");
-    if (it.brush) avisar("pincel omitido");
-    if (it.profile) avisar("perfil de anchura omitido");
-    if (it.start_arrow || it.end_arrow) avisar("puntas de flecha omitidas");
+    if (it.align && it.align !== "Center") avisar(it.align === "Inside" ? T("trazo alineado dentro centrado") : T("trazo alineado fuera centrado"));
+    if (it.brush) avisar(T("pincel omitido"));
+    if (it.profile) avisar(T("perfil de anchura omitido"));
+    if (it.start_arrow || it.end_arrow) avisar(T("puntas de flecha omitidas"));
     var d = it.dash && it.dash.pattern;
     if (d && d.length && d.every(function (v) { return v >= 0; }) && d.some(function (v) { return v > 0; })) {
       p.guiones = (d.length % 2 ? d.concat(d) : d).slice(0, 6);
       // EffectCraft toma un primer guion de 0 como «sin guiones»; con extremos redondos son puntos.
       p.guiones = p.guiones.map(function (v, i) { return i % 2 || v > 0 ? v : 0.01; });
       p.desfase = num(it.dash.offset, 0);
-      if (d.length > 6 || (d.length % 2 && d.length > 3)) avisar("patrón de guiones recortado a tres pares");
+      if (d.length > 6 || (d.length % 2 && d.length > 3)) avisar(T("patrón de guiones recortado a tres pares"));
     }
   }
 
@@ -70,8 +75,8 @@ var BridgeCraft = BridgeCraft || {};
     ((apariencia && apariencia.items) || []).forEach(function (it) {
       var q = it.paint || { type: "none" }, esTrazo = it.kind === "stroke";
       if (it.visible === false || q.type === "none" || (esTrazo && !(it.width > 0))) return;
-      if (q.type === "pattern") { avisar("patrón omitido"); return; }
-      if (it.effects && it.effects.length) avisar("efectos de relleno o trazo omitidos");
+      if (q.type === "pattern") { avisar(T("patrón omitido")); return; }
+      if (it.effects && it.effects.length) avisar(T("efectos de relleno o trazo omitidos"));
       var p = { tipo: esTrazo ? "stroke" : "fill" };
       if (q.type === "solid") p.color = aRgb(q.color, avisar);
       else {
@@ -82,12 +87,12 @@ var BridgeCraft = BridgeCraft || {};
           p.tipo = esTrazo ? "gstroke" : "gfill";
           p.radial = radial; p.inicio = v[0]; p.fin = v[1];
           p.colores = paradas(g.stops, avisar);
-          if (radial && q.geom && (Math.abs(num(q.geom.aspect, 1) - 1) > 1e-3 || q.geom.focal)) avisar("degradado radial ovalado o descentrado convertido en circular");
-          if (g.spread && g.spread !== "Pad") avisar("repetición del degradado omitida");
-          if (g.method && g.method !== "Classic") avisar("mezcla de color del degradado aproximada");
+          if (radial && q.geom && (Math.abs(num(q.geom.aspect, 1) - 1) > 1e-3 || q.geom.focal)) avisar(T("degradado radial ovalado o descentrado convertido en circular"));
+          if (g.spread && g.spread !== "Pad") avisar(T("repetición del degradado omitida"));
+          if (g.method && g.method !== "Classic") avisar(T("mezcla de color del degradado aproximada"));
         } else {
           p.color = aRgb(g.stops[0].color, avisar);
-          avisar("degradado " + ({ conic: "cónico", diamond: "de rombo", freeform: "libre", contour: "de contorno" }[clase] || clase) + " sustituido por un color sólido");
+          avisar(T(SIN_EQUIVALENTE[clase] || /*T*/ "degradado {0} sustituido por un color sólido", clase));
         }
       }
       p.opacidad = num(it.opacity, 1) * 100;

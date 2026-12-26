@@ -31,7 +31,9 @@ You do not need to enable "Allow Scripts to Write Files and Access Network".
 3. Click the purple button to bring in every layer, or tick some layers and use the button next to it.
 4. Animate. When the artwork changes, save it and click the green button to update.
 
-Hover over any button to see what it does. The panel's own text is in Spanish; the [user guide](docs/USER_GUIDE.md) translates every control.
+Hover over any button to see what it does.
+
+The panel is available in English and Spanish. It follows EffectCraft's language, and the globe button switches it. See [Language](docs/USER_GUIDE.md#language) for details.
 
 ## Documentation
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — 2026-12-26
+
+- The panel is now in English and Spanish. It follows EffectCraft's language and has a button to switch.
+- Changing the language does not rename layers already in your project.
+
 ## 1.0.1 — 2026-12-26
 
 - Released under the MIT License. No changes to how the panel works.

@@ -1,4 +1,4 @@
-// BridgeCraft 1.0.1 — trae capas de VectorCraft y PhotoCraft a EffectCraft. Generado por construir.mjs.
+// BridgeCraft 1.1.0 — trae capas de VectorCraft y PhotoCraft a EffectCraft. Generado por construir.mjs.
 /*
 MIT License
 
@@ -22,12 +22,168 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+// Idioma de los textos: español (el del código) o inglés (el diccionario de abajo).
+//
+// Todo texto visible se escribe T("…", valores) o, si se traduce más tarde, precedido de /*T*/.
+var BridgeCraft = BridgeCraft || {};
+(function () {
+  BridgeCraft.idioma = "es";
+  BridgeCraft.T = function (texto) {
+    var a = arguments, t = BridgeCraft.idioma === "en" ? BridgeCraft.INGLES[texto] || texto : texto;
+    return t.replace(/\{(\d)\}/g, function (_, i) { return String(a[Number(i) + 1]); });
+  };
+
+  // El idioma en que se ve EffectCraft. Con "Match System" no lo dice, y `app.isoLanguage` responde
+  // siempre inglés en la 0.27: se consulta por si una versión futura lo corrige.
+  BridgeCraft.idiomaDelPrograma = function () {
+    var v = "system";
+    try { v = __call("prefs.get", { key: "general.language" }); } catch (e) {}
+    if (v === "system") v = app.isoLanguage;
+    return /^es/i.test(String(v)) ? "es" : "en";
+  };
+  // Lo elegido con el botón: "es", "en" o "auto" (seguir a EffectCraft).
+  BridgeCraft.iniciarIdioma = function () {
+    var v = "auto";
+    try { if (app.settings.haveSetting("BridgeCraft", "idioma")) v = app.settings.getSetting("BridgeCraft", "idioma"); } catch (e) {}
+    BridgeCraft.idioma = v === "es" || v === "en" ? v : BridgeCraft.idiomaDelPrograma();
+  };
+  BridgeCraft.cambiarIdioma = function () {
+    var v = BridgeCraft.idioma === "es" ? "en" : "es";
+    BridgeCraft.idioma = v;
+    try { app.settings.saveSetting("BridgeCraft", "idioma", v === BridgeCraft.idiomaDelPrograma() ? "auto" : v); } catch (e) {}
+  };
+
+  BridgeCraft.INGLES = {
+    // Panel
+    "Ningún archivo elegido": "No file chosen",
+    "Elige un archivo de VectorCraft o PhotoCraft.": "Choose a VectorCraft or PhotoCraft file.",
+    "Traer todas": "Import all",
+    "Traer todas: crea en EffectCraft todas las capas del archivo que aún no hayas traído.": "Import all: creates every layer from the file that you have not imported yet.",
+    "Traer selección": "Import selection",
+    "Traer selección: crea solo las capas que tengan la casilla marcada.": "Import selection: creates only the ticked layers.",
+    "Actualizar": "Update",
+    "Actualizar: vuelve a leer el archivo y pone al día los píxeles del documento, sin tocar tu animación.": "Update: reads the file again and refreshes the document's pixels, without touching your animation.",
+    "Actualizar: vuelve a leer el archivo y pone al día la capa marcada que ya trajiste, sin tocar tu animación.": "Update: reads the file again and refreshes the ticked layer if you already imported it, without touching your animation.",
+    "Actualizar: vuelve a leer el archivo y pone al día las {0} capas marcadas que ya trajiste, sin tocar tu animación.": "Update: reads the file again and refreshes the {0} ticked layers you already imported, without touching your animation.",
+    "Actualizar: vuelve a leer el archivo y pone al día todas las capas que ya trajiste, sin tocar tu animación.": "Update: reads the file again and refreshes every layer you already imported, without touching your animation.",
+    "Elegir archivo": "Choose file",
+    "Elegir archivo: abre un documento guardado de VectorCraft o PhotoCraft.": "Choose file: opens a saved VectorCraft or PhotoCraft document.",
+    "Recargar": "Reload",
+    "Recargar la lista: vuelve a leer el archivo sin cambiar nada en tu composición.": "Reload the list: reads the file again without changing your composition.",
+    "Estrellas redondeadas editables": "Editable rounded stars",
+    "Estrellas redondeadas editables: si está encendido, llegan como estrella con puntas y radios editables, con un redondeo aproximado. Apagado, llegan como trazado exacto.": "Editable rounded stars: when on, they arrive as stars with editable points and radii, and approximate rounding. When off, they arrive as exact paths.",
+    "Detalles de lo que llegó distinto o no se pudo traer.": "Details of anything that changed or could not be imported.",
+    "Marcar todas": "Tick all",
+    "Marcar o desmarcar todas las capas de la lista.": "Tick or untick every layer in the list.",
+    "{0} de {1} marcadas": "{0} of {1} ticked",
+    "{0} capas": "{0} layers",
+    "nueva": "new",
+    "traída": "added",
+    "{0}: ya está en tu proyecto.": "{0}: already in your project.",
+    "{0}: aún no está en tu proyecto.": "{0}: not in your project yet.",
+    "Se importará el documento completo.": "The whole document will be imported.",
+    "1 aviso": "1 warning",
+    "{0} avisos": "{0} warnings",
+    "1 capa lista": "1 layer ready",
+    "{0} capas listas": "{0} layers ready",
+    "1 capa traída": "1 layer imported",
+    "{0} capas traídas": "{0} layers imported",
+    "1 capa actualizada": "1 layer updated",
+    "{0} capas actualizadas": "{0} layers updated",
+    "Documento de PhotoCraft listo.": "PhotoCraft document ready.",
+    "Documento importado como composición.": "Document imported as a composition.",
+    "Píxeles recargados.": "Pixels reloaded.",
+    "Las capas añadidas, quitadas o reordenadas en PhotoCraft no se reflejan: para eso, pulsa Traer todas e importa el documento otra vez.": "Layers added, removed or reordered in PhotoCraft are not picked up. For that, press Import all to import the document again.",
+    "No se ha traído ninguna capa: ya estaban en el proyecto. Usa Actualizar.": "Nothing was imported: the layers were already in the project. Use Update.",
+    "Elegir un archivo de VectorCraft o PhotoCraft": "Choose a VectorCraft or PhotoCraft file",
+    "VectorCraft y PhotoCraft": "VectorCraft and PhotoCraft",
+    // Errores
+    "Elige un archivo primero.": "Choose a file first.",
+    "Elige un archivo .vectorcraft o .pcraft.": "Choose a .vectorcraft or .pcraft file.",
+    "No se encuentra el archivo o no hay permiso para leerlo. Vuelve a elegirlo.": "The file cannot be found or read. Choose it again.",
+    "No se puede abrir el archivo.": "The file cannot be opened.",
+    "Un documento de PhotoCraft se trae completo: usa Traer todas.": "A PhotoCraft document is imported whole: use Import all.",
+    "Marca al menos una capa de la lista, o usa Traer todas.": "Tick at least one layer in the list, or use Import all.",
+    "Ninguna de las capas marcadas está en el proyecto. Pulsa Traer selección primero.": "None of the ticked layers are in the project. Press Import selection first.",
+    "Aún no hay capas de este archivo en el proyecto. Pulsa Traer todas primero.": "No layers from this file are in the project yet. Press Import all first.",
+    "Este documento aún no está en el proyecto. Pulsa Traer todas primero.": "This document is not in the project yet. Press Import all first.",
+    "Usa File ▸ Reload Footage sobre las capas del documento.": "Use File ▸ Reload Footage on the document's layers.",
+    "Esta versión de EffectCraft no es compatible con BridgeCraft.": "This version of EffectCraft is not compatible with BridgeCraft.",
+    "El archivo no es un archivo de VectorCraft válido o está dañado.": "The file is not a valid VectorCraft file, or it is damaged.",
+    "El archivo está comprimido. Guárdalo en VectorCraft sin compresión e inténtalo de nuevo.": "The file is compressed. Save it in VectorCraft without compression and try again.",
+    "El archivo usa la versión {0} del formato de VectorCraft; este panel admite hasta la {1}.": "The file uses version {0} of the VectorCraft format; this panel supports up to version {1}.",
+    // Nombres que se escriben en el proyecto
+    "BridgeCraft: Traer": "BridgeCraft: Import",
+    "BridgeCraft: Actualizar": "BridgeCraft: Update",
+    "Capa {0}": "Layer {0}",
+    "Figura": "Shape",
+    "Rectángulo": "Rectangle",
+    "Elipse": "Ellipse",
+    "Estrella": "Star",
+    "Trazado": "Path",
+    // Avisos
+    "«{0}»: {1}.": "“{0}”: {1}.",
+    "«{0}» › {1}: {2}.": "“{0}” › {1}: {2}.",
+    "texto omitido": "text skipped",
+    "imagen omitida": "image skipped",
+    "símbolo omitido": "symbol skipped",
+    "malla de degradado omitida": "gradient mesh skipped",
+    "fusión de objetos omitida": "object blend skipped",
+    "envolvente omitida": "envelope skipped",
+    "gráfico omitido": "graph skipped",
+    "{0} omitido": "{0} skipped",
+    "objeto oculto omitido": "hidden object skipped",
+    "objeto con máscara de opacidad omitido": "object with an opacity mask skipped",
+    "grupo con máscara de recorte omitido": "group with a clipping mask skipped",
+    "forma compuesta en vivo omitida; expándela en VectorCraft": "live compound shape skipped; expand it in VectorCraft",
+    "efecto omitido": "effect skipped",
+    "relleno o trazo aplicado al grupo omitido": "fill or stroke applied to the group skipped",
+    "elemento fuera de una capa omitido": "item outside a layer skipped",
+    "capa de plantilla omitida": "template layer skipped",
+    "capa con máscara de recorte omitida": "layer with a clipping mask skipped",
+    "capa con máscara de opacidad omitida": "layer with an opacity mask skipped",
+    "apariencia aplicada a la capa omitida": "appearance applied to the layer skipped",
+    "capa vacía o sin nada que traer": "empty layer, or nothing in it can be imported",
+    "su modo de fusión ({0}) no tiene efecto en EffectCraft": "its blend mode ({0}) has no effect in EffectCraft",
+    "su opacidad se aplica a cada relleno y trazo por separado; donde se solapan se verá distinto": "its opacity applies to each fill and stroke separately; it will look different where they overlap",
+    "su modo de fusión solo mezcla dentro de esta capa": "its blend mode only blends inside this layer",
+    "tiene puntas redondeadas y llega como trazado exacto": "has rounded points and arrives as an exact path",
+    "tiene puntas redondeadas: el redondeo es aproximado": "has rounded points: the rounding is approximate",
+    "no coincide con sus parámetros y llega como trazado": "does not match its parameters and arrives as a path",
+    "color {0} convertido a RGB": "{0} color converted to RGB",
+    "trazo alineado dentro centrado": "stroke aligned inside is now centered",
+    "trazo alineado fuera centrado": "stroke aligned outside is now centered",
+    "pincel omitido": "brush skipped",
+    "perfil de anchura omitido": "width profile skipped",
+    "puntas de flecha omitidas": "arrowheads skipped",
+    "patrón de guiones recortado a tres pares": "dash pattern cut to three pairs",
+    "patrón omitido": "pattern skipped",
+    "efectos de relleno o trazo omitidos": "fill or stroke effects skipped",
+    "degradado radial ovalado o descentrado convertido en circular": "oval or off-center radial gradient made circular",
+    "repetición del degradado omitida": "gradient repeat skipped",
+    "mezcla de color del degradado aproximada": "gradient color blending approximated",
+    "degradado cónico sustituido por un color sólido": "conic gradient replaced with a solid color",
+    "degradado de rombo sustituido por un color sólido": "diamond gradient replaced with a solid color",
+    "degradado libre sustituido por un color sólido": "freeform gradient replaced with a solid color",
+    "degradado de contorno sustituido por un color sólido": "contour gradient replaced with a solid color",
+    "degradado {0} sustituido por un color sólido": "{0} gradient replaced with a solid color",
+    "«{0}» de «{1}» está animada y no se ha cambiado": "“{0}” in “{1}” is animated and was not changed",
+    "la visibilidad cambió en VectorCraft, pero la modificaste aquí; se conserva la tuya": "the visibility changed in VectorCraft, but you also changed it here; yours is kept",
+    "el modo de fusión cambió en VectorCraft, pero lo modificaste aquí; se conserva el tuyo": "the blend mode changed in VectorCraft, but you also changed it here; yours is kept",
+    "su opacidad pasó a {0} % en VectorCraft; la de la capa no se toca, ajústala tú": "its opacity changed to {0}% in VectorCraft; the layer's opacity is left alone, so adjust it yourself",
+    "«{0}» ya no está en el archivo o quedó vacía; se conserva sin cambios.": "“{0}” is no longer in the file, or is now empty; it is kept unchanged.",
+    "tiene formas añadidas, quitadas o reordenadas a mano y no se ha cambiado": "has shapes added, removed or reordered by hand and was not changed",
+    "cambió de estructura y tiene animación dentro de las formas; no se ha cambiado": "its structure changed and it has animation inside its shapes; it was not changed",
+  };
+})();
+
 // Bytes de un .vectorcraft (un carácter por byte) → documento validado.
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
   var VERSION_MAXIMA = 5;
   var SEPARADOR = "\n\0VCBLOBS\0"; // lo que VectorCraft escribe entre el JSON y los datos binarios
-  var INVALIDO = "El archivo no es un archivo de VectorCraft válido o está dañado.";
+  var INVALIDO = /*T*/ "El archivo no es un archivo de VectorCraft válido o está dañado.";
 
   function utf8(b) {
     var trozos = [], s = "", i = 0, n = b.length;
@@ -45,16 +201,16 @@ var BridgeCraft = BridgeCraft || {};
 
   BridgeCraft.leer = function (binario) {
     if (binario.charCodeAt(0) === 0x1f && binario.charCodeAt(1) === 0x8b)
-      throw new Error("El archivo está comprimido. Guárdalo en VectorCraft sin compresión e inténtalo de nuevo.");
+      throw new Error(T("El archivo está comprimido. Guárdalo en VectorCraft sin compresión e inténtalo de nuevo."));
     var corte = binario.indexOf(SEPARADOR);
     var json = corte < 0 ? binario : binario.slice(0, corte);
     var d;
     // El recorrido byte a byte solo hace falta si hay caracteres fuera de ASCII.
-    try { d = JSON.parse(/[\x80-\xff]/.test(json) ? utf8(json) : json); } catch (e) { throw new Error(INVALIDO); }
-    if (!d || (d.format !== "vectorcraft" && d.format !== "drawcraft") || typeof d.version !== "number") throw new Error(INVALIDO);
+    try { d = JSON.parse(/[\x80-\xff]/.test(json) ? utf8(json) : json); } catch (e) { throw new Error(T(INVALIDO)); }
+    if (!d || (d.format !== "vectorcraft" && d.format !== "drawcraft") || typeof d.version !== "number") throw new Error(T(INVALIDO));
     if (d.version > VERSION_MAXIMA)
-      throw new Error("El archivo usa la versión " + d.version + " del formato de VectorCraft; este panel admite hasta la " + VERSION_MAXIMA + ".");
-    if (!d.document || !Array.isArray(d.document.layers)) throw new Error(INVALIDO);
+      throw new Error(T("El archivo usa la versión {0} del formato de VectorCraft; este panel admite hasta la {1}.", d.version, VERSION_MAXIMA));
+    if (!d.document || !Array.isArray(d.document.layers)) throw new Error(T(INVALIDO));
     return { version: d.version, documento: d.document };
   };
 })();
@@ -62,6 +218,7 @@ var BridgeCraft = BridgeCraft || {};
 // Geometría: objetos de VectorCraft → figuras paramétricas o trazados.
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
   var K = 0.5522847498307936; // tirador de un cuarto de círculo
   var EPS = 1e-6;
 
@@ -194,7 +351,7 @@ var BridgeCraft = BridgeCraft || {};
       t = descomponer(live.xf, [0, 0]);
       if (!t) return null;
       if (redondeada && !(opciones.estrellasRedondeadas && redondas(live))) {
-        avisos.push("tiene puntas redondeadas y llega como trazado exacto");
+        avisos.push(T("tiene puntas redondeadas y llega como trazado exacto"));
         return null;
       }
       var igual = Math.abs(t.sx - t.sy) < 1e-4 * t.sx, f = igual ? t.sx : 1, media = Math.sqrt(t.sx * t.sy);
@@ -204,7 +361,7 @@ var BridgeCraft = BridgeCraft || {};
         redondeoExterno: redondeada ? redondeo(live, 0, media) : 0,
         redondeoInterno: redondeada && !pol ? redondeo(live, 1, media) : 0,
       };
-      if (redondeada) avisos.push("tiene puntas redondeadas: el redondeo es aproximado");
+      if (redondeada) avisos.push(T("tiene puntas redondeadas: el redondeo es aproximado"));
       e = igual ? [100, 100] : [t.sx * 100, t.sy * 100];
       return { geometria: g, transform: { posicion: t.posicion, escala: e, rotacion: t.rotacion }, aproximada: redondeada };
     } else return null;
@@ -222,7 +379,7 @@ var BridgeCraft = BridgeCraft || {};
       var p = parametrica(live, opciones || {}, avisos);
       if (p && (p.aproximada || parecidos(contorno(p.geometria, p.transform), aplanar(geometrias[0]))))
         return { geometrias: [p.geometria], transform: p.transform, avisos: avisos };
-      if (p) avisos.push("no coincide con sus parámetros y llega como trazado");
+      if (p) avisos.push(T("no coincide con sus parámetros y llega como trazado"));
     }
     return { geometrias: geometrias, transform: null, avisos: avisos };
   };
@@ -235,13 +392,18 @@ var BridgeCraft = BridgeCraft || {};
 // Apariencia de VectorCraft → rellenos, trazos y degradados de EffectCraft.
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
+  var SIN_EQUIVALENTE = {
+    conic: /*T*/ "degradado cónico sustituido por un color sólido", diamond: /*T*/ "degradado de rombo sustituido por un color sólido",
+    freeform: /*T*/ "degradado libre sustituido por un color sólido", contour: /*T*/ "degradado de contorno sustituido por un color sólido",
+  };
   function un(v) { return Math.min(1, Math.max(0, v)); }
   function num(v, def) { return typeof v === "number" ? v : def; }
   function redondo(v) { return Math.round(v * 1e6) / 1e6; }
 
   function aRgb(c, avisar) {
     if (c.model === "rgb") return [c.r, c.g, c.b];
-    avisar("color " + String(c.model).toUpperCase() + " convertido a RGB");
+    avisar(T("color {0} convertido a RGB", String(c.model).toUpperCase()));
     if (c.model === "gray") { var g = un(1 - c.k); return [g, g, g]; }
     if (c.model === "cmyk") return [c.c, c.m, c.y].map(function (v) { return un((1 - v) * (1 - c.k)); });
     // CIE Lab D50 → sRGB (matriz adaptada con Bradford).
@@ -284,17 +446,17 @@ var BridgeCraft = BridgeCraft || {};
     p.union = UNION[it.join] || 0;
     p.limite = num(it.miter_limit, 10);
     p.guiones = []; p.desfase = 0;
-    if (it.align && it.align !== "Center") avisar("trazo alineado " + (it.align === "Inside" ? "dentro" : "fuera") + " centrado");
-    if (it.brush) avisar("pincel omitido");
-    if (it.profile) avisar("perfil de anchura omitido");
-    if (it.start_arrow || it.end_arrow) avisar("puntas de flecha omitidas");
+    if (it.align && it.align !== "Center") avisar(it.align === "Inside" ? T("trazo alineado dentro centrado") : T("trazo alineado fuera centrado"));
+    if (it.brush) avisar(T("pincel omitido"));
+    if (it.profile) avisar(T("perfil de anchura omitido"));
+    if (it.start_arrow || it.end_arrow) avisar(T("puntas de flecha omitidas"));
     var d = it.dash && it.dash.pattern;
     if (d && d.length && d.every(function (v) { return v >= 0; }) && d.some(function (v) { return v > 0; })) {
       p.guiones = (d.length % 2 ? d.concat(d) : d).slice(0, 6);
       // EffectCraft toma un primer guion de 0 como «sin guiones»; con extremos redondos son puntos.
       p.guiones = p.guiones.map(function (v, i) { return i % 2 || v > 0 ? v : 0.01; });
       p.desfase = num(it.dash.offset, 0);
-      if (d.length > 6 || (d.length % 2 && d.length > 3)) avisar("patrón de guiones recortado a tres pares");
+      if (d.length > 6 || (d.length % 2 && d.length > 3)) avisar(T("patrón de guiones recortado a tres pares"));
     }
   }
 
@@ -304,8 +466,8 @@ var BridgeCraft = BridgeCraft || {};
     ((apariencia && apariencia.items) || []).forEach(function (it) {
       var q = it.paint || { type: "none" }, esTrazo = it.kind === "stroke";
       if (it.visible === false || q.type === "none" || (esTrazo && !(it.width > 0))) return;
-      if (q.type === "pattern") { avisar("patrón omitido"); return; }
-      if (it.effects && it.effects.length) avisar("efectos de relleno o trazo omitidos");
+      if (q.type === "pattern") { avisar(T("patrón omitido")); return; }
+      if (it.effects && it.effects.length) avisar(T("efectos de relleno o trazo omitidos"));
       var p = { tipo: esTrazo ? "stroke" : "fill" };
       if (q.type === "solid") p.color = aRgb(q.color, avisar);
       else {
@@ -316,12 +478,12 @@ var BridgeCraft = BridgeCraft || {};
           p.tipo = esTrazo ? "gstroke" : "gfill";
           p.radial = radial; p.inicio = v[0]; p.fin = v[1];
           p.colores = paradas(g.stops, avisar);
-          if (radial && q.geom && (Math.abs(num(q.geom.aspect, 1) - 1) > 1e-3 || q.geom.focal)) avisar("degradado radial ovalado o descentrado convertido en circular");
-          if (g.spread && g.spread !== "Pad") avisar("repetición del degradado omitida");
-          if (g.method && g.method !== "Classic") avisar("mezcla de color del degradado aproximada");
+          if (radial && q.geom && (Math.abs(num(q.geom.aspect, 1) - 1) > 1e-3 || q.geom.focal)) avisar(T("degradado radial ovalado o descentrado convertido en circular"));
+          if (g.spread && g.spread !== "Pad") avisar(T("repetición del degradado omitida"));
+          if (g.method && g.method !== "Classic") avisar(T("mezcla de color del degradado aproximada"));
         } else {
           p.color = aRgb(g.stops[0].color, avisar);
-          avisar("degradado " + ({ conic: "cónico", diamond: "de rombo", freeform: "libre", contour: "de contorno" }[clase] || clase) + " sustituido por un color sólido");
+          avisar(T(SIN_EQUIVALENTE[clase] || /*T*/ "degradado {0} sustituido por un color sólido", clase));
         }
       }
       p.opacidad = num(it.opacity, 1) * 100;
@@ -337,7 +499,11 @@ var BridgeCraft = BridgeCraft || {};
 // Las coordenadas quedan medidas desde la esquina de la primera mesa de trabajo.
 var BridgeCraft = BridgeCraft || {};
 (function () {
-  var TIPOS = { text: "texto", image: "imagen", symbolinstance: "símbolo", mesh: "malla de degradado", blend: "fusión de objetos", envelope: "envolvente", graph: "gráfico" };
+  var T = BridgeCraft.T;
+  var TIPOS = {
+    text: /*T*/ "texto omitido", image: /*T*/ "imagen omitida", symbolinstance: /*T*/ "símbolo omitido", mesh: /*T*/ "malla de degradado omitida",
+    blend: /*T*/ "fusión de objetos omitida", envelope: /*T*/ "envolvente omitida", graph: /*T*/ "gráfico omitido",
+  };
 
   function mesa(documento) {
     var r = documento.artboards && documento.artboards[0] && documento.artboards[0].rect;
@@ -357,27 +523,27 @@ var BridgeCraft = BridgeCraft || {};
     var m = mesa(documento), origen = [m[0], m[1]], avisos = [];
 
     function capa(nodo) {
-      var nombre = nodo.name || "Capa " + nodo.id, propios = [], redondeadas = !!opciones.estrellasRedondeadas, caja = [Infinity, Infinity, -Infinity, -Infinity];
+      var nombre = nodo.name || T("Capa {0}", nodo.id), propios = [], redondeadas = !!opciones.estrellasRedondeadas, caja = [Infinity, Infinity, -Infinity, -Infinity];
       if (opciones.porCapa && opciones.porCapa[nodo.id] !== undefined) redondeadas = opciones.porCapa[nodo.id];
       function avisar(objeto, texto) {
-        var t = "«" + nombre + "»" + (objeto && objeto !== nombre ? " › " + objeto : "") + ": " + texto + ".";
+        var t = objeto && objeto !== nombre ? T("«{0}» › {1}: {2}.", nombre, objeto, texto) : T("«{0}»: {1}.", nombre, texto);
         if (propios.indexOf(t) < 0) propios.push(t);
       }
 
       function objeto(n) {
         var k = n.kind, tipo = k.type, etiqueta = n.name || "";
         if (k.guide) return null;
-        if (n.visible === false) { avisar(etiqueta, "objeto oculto omitido"); return null; }
-        if (n.mask) { avisar(etiqueta, "objeto con máscara de opacidad omitido"); return null; }
+        if (n.visible === false) { avisar(etiqueta, T("objeto oculto omitido")); return null; }
+        if (n.mask) { avisar(etiqueta, T("objeto con máscara de opacidad omitido")); return null; }
         var contenedor = tipo === "group" || tipo === "layer";
-        if (contenedor && k.clip) { avisar(etiqueta, "grupo con máscara de recorte omitido"); return null; }
-        if (n.compound_shape) { avisar(etiqueta, "forma compuesta en vivo omitida; expándela en VectorCraft"); return null; }
-        if (!contenedor && tipo !== "path" && tipo !== "compound") { avisar(etiqueta, (TIPOS[tipo] || tipo) + " omitido"); return null; }
+        if (contenedor && k.clip) { avisar(etiqueta, T("grupo con máscara de recorte omitido")); return null; }
+        if (n.compound_shape) { avisar(etiqueta, T("forma compuesta en vivo omitida; expándela en VectorCraft")); return null; }
+        if (!contenedor && tipo !== "path" && tipo !== "compound") { avisar(etiqueta, TIPOS[tipo] ? T(TIPOS[tipo]) : T("{0} omitido", tipo)); return null; }
         var ap = n.appearance || {};
-        if (ap.effects && ap.effects.length) avisar(etiqueta, "efecto omitido");
+        if (ap.effects && ap.effects.length) avisar(etiqueta, T("efecto omitido"));
         var g = { id: n.id, nombre: etiqueta, opacidad: porciento(n.opacity), fusion: n.blend || "Normal", parImpar: k.rule === "EvenOdd", transform: null, geometrias: [], pinturas: [], hijos: [] };
         if (contenedor) {
-          if (ap.items && ap.items.length) avisar(etiqueta, "relleno o trazo aplicado al grupo omitido");
+          if (ap.items && ap.items.length) avisar(etiqueta, T("relleno o trazo aplicado al grupo omitido"));
           g.hijos = hijos(k.children);
           if (!g.hijos.length) return null;
           g.nombre = g.nombre || "Grupo";
@@ -397,21 +563,21 @@ var BridgeCraft = BridgeCraft || {};
         else g.geometrias.forEach(function (x) { x.vertices = x.vertices.map(function (v) { return mover(v, origen); }); });
         p.pinturas.forEach(function (x) { if (x.inicio) { x.inicio = mover(x.inicio, origen); x.fin = mover(x.fin, origen); } });
         g.pinturas = p.pinturas;
-        g.nombre = g.nombre || { rect: "Rectángulo", ellipse: "Elipse", star: "Estrella", path: "Trazado" }[g.geometrias[0].tipo];
+        g.nombre = g.nombre || T({ rect: /*T*/ "Rectángulo", ellipse: /*T*/ "Elipse", star: /*T*/ "Estrella", path: /*T*/ "Trazado" }[g.geometrias[0].tipo]);
         return g;
       }
       function hijos(lista) { return (lista || []).map(objeto).filter(Boolean).reverse(); }
 
       var k = nodo.kind, omitida = null, grupos = [];
-      if (k.type !== "layer") omitida = "elemento fuera de una capa omitido";
-      else if (k.template) omitida = "capa de plantilla omitida";
-      else if (k.clip) omitida = "capa con máscara de recorte omitida";
-      else if (nodo.mask) omitida = "capa con máscara de opacidad omitida";
+      if (k.type !== "layer") omitida = T("elemento fuera de una capa omitido");
+      else if (k.template) omitida = T("capa de plantilla omitida");
+      else if (k.clip) omitida = T("capa con máscara de recorte omitida");
+      else if (nodo.mask) omitida = T("capa con máscara de opacidad omitida");
       else {
         var ap = nodo.appearance || {};
-        if ((ap.items && ap.items.length) || (ap.effects && ap.effects.length)) avisar("", "apariencia aplicada a la capa omitida");
+        if ((ap.items && ap.items.length) || (ap.effects && ap.effects.length)) avisar("", T("apariencia aplicada a la capa omitida"));
         grupos = hijos(k.children);
-        if (!grupos.length) omitida = "capa vacía o sin nada que traer";
+        if (!grupos.length) omitida = T("capa vacía o sin nada que traer");
       }
       if (omitida) avisar("", omitida);
       // EffectCraft aplica la opacidad de un grupo a cada pintura por separado e ignora su fusión:
@@ -425,9 +591,9 @@ var BridgeCraft = BridgeCraft || {};
       (function repasar(lista) {
         lista.forEach(function (g) {
           if (g.pinturas.length === 1) subirFusion(g, g.pinturas[0]);
-          if (g.fusion !== "Normal") avisar(g.nombre, "su modo de fusión (" + g.fusion + ") no tiene efecto en EffectCraft");
-          if (g.opacidad < 100 && pintados(g) > 1) avisar(g.nombre, "su opacidad se aplica a cada relleno y trazo por separado; donde se solapan se verá distinto");
-          if (g.pinturas.some(function (p) { return p.fusion !== "Normal"; })) avisar(g.nombre, "su modo de fusión solo mezcla dentro de esta capa");
+          if (g.fusion !== "Normal") avisar(g.nombre, T("su modo de fusión ({0}) no tiene efecto en EffectCraft", g.fusion));
+          if (g.opacidad < 100 && pintados(g) > 1) avisar(g.nombre, T("su opacidad se aplica a cada relleno y trazo por separado; donde se solapan se verá distinto"));
+          if (g.pinturas.some(function (p) { return p.fusion !== "Normal"; })) avisar(g.nombre, T("su modo de fusión solo mezcla dentro de esta capa"));
           repasar(g.hijos);
         });
       })(grupos);
@@ -452,6 +618,7 @@ var BridgeCraft = BridgeCraft || {};
 // vez es mucho más rápido que propiedad a propiedad.
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
   var MARCA = "bridgecraft:1|", MARCA_ANTERIOR = "puente-craft:1|"; // la anterior, de cuando el panel se llamaba Puente Craft: solo se lee
   var FUSION = { Normal: 0, Darken: 3, Multiply: 4, ColorBurn: 5, Lighten: 10, Screen: 11, ColorDodge: 12, Overlay: 16, SoftLight: 17, HardLight: 18, Difference: 23, Exclusion: 25, Hue: 28, Saturation: 29, Color: 30, Luminosity: 31 };
 
@@ -494,7 +661,7 @@ var BridgeCraft = BridgeCraft || {};
     var t = g.transform || { posicion: [0, 0], escala: [100, 100], rotacion: 0 };
     // La figura va en su propio grupo para que su escala no deforme el trazo.
     n.hijos = [{
-      tipo: "group", nombre: "Figura", id: 0, hijos: g.geometrias.map(nodoFigura),
+      tipo: "group", nombre: T("Figura"), id: 0, hijos: g.geometrias.map(nodoFigura),
       valores: { "transform/position": t.posicion, "transform/scale": t.escala, "transform/rotation": t.rotacion },
     }].concat(g.pinturas.map(function (p) { return nodoPintura(p, g.parImpar); }));
     return n;
@@ -564,7 +731,7 @@ var BridgeCraft = BridgeCraft || {};
       for (var k in n.valores) {
         var p = enRuta(real, k);
         if (mismos(p.value, n.valores[k])) continue;
-        if (animada(p)) avisar("«" + p.name + "» de «" + real.name + "» está animada y no se ha cambiado");
+        if (animada(p)) avisar(T("«{0}» de «{1}» está animada y no se ha cambiado", p.name, real.name));
         else pedir(l, "prop.set", { prop: p.uid, value: n.valores[k] });
       }
       if (n.tipo === "group") cambiar(l, hijo(real, "contents"), n.hijos, avisar);
@@ -607,7 +774,7 @@ var BridgeCraft = BridgeCraft || {};
 
   // Ejecuta `f` como un solo paso de Deshacer; si falla, deja el proyecto como estaba.
   BridgeCraft.enUnPaso = function (nombre, f) {
-    if (typeof __call !== "function") throw new Error("Esta versión de EffectCraft no es compatible con BridgeCraft.");
+    if (typeof __call !== "function") throw new Error(T("Esta versión de EffectCraft no es compatible con BridgeCraft."));
     var antes = estado(), error = null, r;
     app.beginUndoGroup(nombre);
     try { r = f(); } catch (e) { error = e; }
@@ -642,7 +809,7 @@ var BridgeCraft = BridgeCraft || {};
   BridgeCraft.traer = function (conv, origen, ids) {
     var ya = BridgeCraft.traidas(origen), nuevas = elegidas(conv, ids).filter(function (c) { return !ya[c.id]; });
     if (!nuevas.length) return { creadas: 0, avisos: [] };
-    return BridgeCraft.enUnPaso("BridgeCraft: Traer", function () {
+    return BridgeCraft.enUnPaso(T("BridgeCraft: Traer"), function () {
       var comp = app.project.activeItem, presentes = {};
       if (!(comp instanceof CompItem)) {
         comp = app.project.items.addComp(origen.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, "") || "BridgeCraft", conv.ancho, conv.alto, 1, 10, 30);
@@ -671,33 +838,36 @@ var BridgeCraft = BridgeCraft || {};
   // Propiedades de la capa: se sigue a VectorCraft mientras no las hayas cambiado aquí. La
   // opacidad pertenece a la transformación, que nunca se toca: solo se avisa.
   function capaAlDia(l, m, c, diga) {
-    function seguir(antes, ahora, actual, poner, que) {
+    function seguir(antes, ahora, actual, poner, conflicto) {
       if (antes === ahora || actual === ahora) return;
       if (actual === antes) poner(ahora);
-      else diga(que + " cambió en VectorCraft, pero la modificaste aquí; se conserva la tuya");
+      else diga(conflicto);
     }
     if (l.name === m.nombre && l.name !== c.nombre) l.name = c.nombre;
-    seguir(m.visible, c.visible, l.enabled, function (v) { l.enabled = v; }, "la visibilidad");
-    seguir(modo(m.fusion), modo(c.fusion), l.blendingMode, function (v) { l.blendingMode = v; }, "el modo de fusión");
+    seguir(m.visible, c.visible, l.enabled, function (v) { l.enabled = v; }, T("la visibilidad cambió en VectorCraft, pero la modificaste aquí; se conserva la tuya"));
+    seguir(modo(m.fusion), modo(c.fusion), l.blendingMode, function (v) { l.blendingMode = v; }, T("el modo de fusión cambió en VectorCraft, pero lo modificaste aquí; se conserva el tuyo"));
     if (Math.abs(m.opacidad - c.opacidad) < 1e-6) return m.opacidad;
     if (l.opacity.numKeys === 0 && Math.abs(l.opacity.value - c.opacidad) < 0.01) return c.opacidad;
-    diga("su opacidad pasó a " + Math.round(c.opacidad) + " % en VectorCraft; la de la capa no se toca, ajústala tú");
+    diga(T("su opacidad pasó a {0} % en VectorCraft; la de la capa no se toca, ajústala tú", Math.round(c.opacidad)));
     return m.opacidad;
   }
+
+  function sinNombre(n, id) { return n === "Capa " + id || n === "Layer " + id; }
 
   BridgeCraft.actualizar = function (conv, origen, ids) {
     var avisar = reunir(), ya = BridgeCraft.traidas(origen), presentes = {}, n = 0;
     conv.capas.forEach(function (c) { presentes[c.id] = true; });
     for (var id in ya) if (!presentes[id] && (!ids || ids.indexOf(Number(id)) >= 0))
-      avisar("«" + ya[id][0].capa.name + "» ya no está en el archivo o quedó vacía; se conserva sin cambios.");
-    return BridgeCraft.enUnPaso("BridgeCraft: Actualizar", function () {
+      avisar(T("«{0}» ya no está en el archivo o quedó vacía; se conserva sin cambios.", ya[id][0].capa.name));
+    return BridgeCraft.enUnPaso(T("BridgeCraft: Actualizar"), function () {
       elegidas(conv, ids).forEach(function (c) {
         (ya[c.id] || []).forEach(function (t) {
           var l = t.capa, m = t.marca, nodos = c.grupos.map(nodoGrupo), real = raiz(l);
-          function diga(x) { avisar("«" + c.nombre + "»: " + x + "."); }
+          if (sinNombre(m.nombre, c.id) && sinNombre(c.nombre, c.id)) c.nombre = m.nombre; // solo cambió el idioma
+          function diga(x) { avisar(T("«{0}»: {1}.", c.nombre, x)); }
           var igual = resumen(firma(nodos)) === m.firma && resumen(objetos(nodos)) === m.objetos;
-          if (resumen(firmaReal(real)) !== m.firma) { diga("tiene formas añadidas, quitadas o reordenadas a mano y no se ha cambiado"); return; }
-          if (!igual && hayAnimacion(real)) { diga("cambió de estructura y tiene animación dentro de las formas; no se ha cambiado"); return; }
+          if (resumen(firmaReal(real)) !== m.firma) { diga(T("tiene formas añadidas, quitadas o reordenadas a mano y no se ha cambiado")); return; }
+          if (!igual && hayAnimacion(real)) { diga(T("cambió de estructura y tiene animación dentro de las formas; no se ha cambiado")); return; }
           var bloqueada = l.locked;
           if (bloqueada) l.locked = false;
           if (igual) cambiar(l, real, nodos, diga);
@@ -718,6 +888,7 @@ var BridgeCraft = BridgeCraft || {};
 // Iconos y piezas visuales del panel, dibujados con trazos (sin imágenes externas).
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
   var VIOLETA = [0.49, 0.36, 0.98], VERDE = [0.06, 0.65, 0.53], AMBAR = [0.96, 0.62, 0.12], ROJO = [0.9, 0.3, 0.32], BLANCO = [1, 1, 1, 1], GRIS = [0.5, 0.5, 0.5];
   function alfa(c, a) { return [c[0], c[1], c[2], a]; }
   function mezcla(c, d, t) { return [0, 1, 2].map(function (i) { return c[i] + (d[i] - c[i]) * t; }).concat(1); }
@@ -763,6 +934,8 @@ var BridgeCraft = BridgeCraft || {};
     // Una casilla marcada y la flecha que la trae.
     seleccion: [[[13, 7], [2.5, 7], [2.5, 21.5], [17, 21.5], [17, 15]], [[5.8, 14], [9, 17.2], [14, 11.6]], [[19.5, 1.5], [19.5, 10.5]], [[16, 7.2], [19.5, 10.8], [23, 7.2]]],
     actualizar: [arco(12, 12, 8.5, 190, 325), arco(12, 12, 8.5, 10, 145), [[19.6, 2.2], [19.2, 7.4], [14, 7]], [[4.4, 21.8], [4.8, 16.6], [10, 17]]],
+    // Un globo terráqueo.
+    idioma: [arco(12, 12, 9.5, 0, 360), [[2.5, 12], [21.5, 12]], arco(12, 12, 9.5, 0, 360).map(function (p) { return [12 + (p[0] - 12) * 0.42, p[1]]; })],
     check: [CHECK],
     info: [[[12, 10.5], [12, 18]], [[12, 5.4], [12, 7]]],
     alerta: [[[12, 5], [12, 13.5]], [[12, 17], [12, 18.6]]],
@@ -789,7 +962,7 @@ var BridgeCraft = BridgeCraft || {};
     return r.concat(l);
   }
 
-  // Botón de icono. `estilo()` devuelve {icono, fondo, borde, color, cuenta}; se consulta al dibujar.
+  // Botón de icono. `estilo()` devuelve {icono, fondo, borde, color, cuenta, letras}; se consulta al dibujar.
   function boton(b, estilo) {
     b.addEventListener("mouseover", function () { b.encima = true; });
     b.addEventListener("mouseout", function () { b.encima = false; });
@@ -797,8 +970,9 @@ var BridgeCraft = BridgeCraft || {};
       var g = this.graphics, w = this.size.width, h = this.size.height, e = estilo(), fondo = e.fondo;
       if (b.encima) fondo = fondo && (fondo[3] === undefined || fondo[3] === 1) ? mezcla(fondo, [1, 1, 1], 0.18) : alfa(e.borde || GRIS, 0.32);
       caja(g, 0, 0, w, h, 9, fondo, e.borde && alfa(e.borde, b.encima ? 1 : 0.7));
-      var lado = h >= 40 ? 26 : 18, x = (w - lado) / 2 - (e.cuenta ? 9 : 0);
+      var lado = h >= 40 ? 26 : 18, x = (w - lado) / 2 - (e.cuenta ? 9 : e.letras ? 10 : 0);
       icono(g, e.icono, x, (h - lado) / 2, lado, e.color, h >= 40 ? 2 : 1.6);
+      if (e.letras) g.drawString(e.letras, pluma(g, e.color, 1), x + lado + 5, h / 2 - 7, { size: 11 });
       if (e.cuenta) {
         var t = String(e.cuenta), a = 12 + t.length * 7;
         caja(g, x + lado + 6, h / 2 - 9, a, 18, 9, alfa(VIOLETA, 1));
@@ -816,7 +990,7 @@ var BridgeCraft = BridgeCraft || {};
   function fila(c, f) {
     var corto, medido;
     c.onDraw = function () {
-      var g = this.graphics, w = this.size.width, h = this.size.height, pildora = f.traida ? "traída" : "nueva", color = f.traida ? VERDE : AMBAR;
+      var g = this.graphics, w = this.size.width, h = this.size.height, pildora = f.traida ? T("traída") : T("nueva"), color = f.traida ? VERDE : AMBAR;
       caja(g, 0, 0, w, h, 6, c.value ? alfa(VIOLETA, 0.22) : alfa(GRIS, 0.08));
       casilla(g, 8, h / 2 - 8, c.value);
       f.colores.forEach(function (k, i) {
@@ -868,7 +1042,7 @@ var BridgeCraft = BridgeCraft || {};
     c.onDraw = function () {
       var g = this.graphics, h = this.size.height, n = cuenta();
       casilla(g, 8, h / 2 - 8, n[0] === 0 ? false : n[0] === n[1] ? true : "parte");
-      g.drawString(n[0] ? n[0] + " de " + n[1] + " marcadas" : n[1] + " capas", pluma(g, null, 1), 33, h / 2 - 8);
+      g.drawString(n[0] ? T("{0} de {1} marcadas", n[0], n[1]) : T("{0} capas", n[1]), pluma(g, null, 1), 33, h / 2 - 8);
     };
   }
 
@@ -877,7 +1051,8 @@ var BridgeCraft = BridgeCraft || {};
 
 // Ventana y acciones.
 (function (anfitrion) {
-  var D = BridgeCraft.dibujo, MARGEN = 10, HUECO = 6, FILA = 28;
+  BridgeCraft.iniciarIdioma();
+  var T = BridgeCraft.T, D = BridgeCraft.dibujo, MARGEN = 10, HUECO = 6, FILA = 28;
   var acoplado = anfitrion instanceof Panel;
   var ui = acoplado ? anfitrion : new Window("palette", "BridgeCraft", undefined, { resizeable: true });
   ui.orientation = "column";
@@ -885,13 +1060,14 @@ var BridgeCraft = BridgeCraft || {};
   ui.margins = MARGEN;
   ui.spacing = HUECO;
 
-  var archivo = null, conv = null, foto = false; // `foto`: el archivo elegido es de PhotoCraft
+  var titulo = "", archivo = null, conv = null, foto = false; // `foto`: el archivo elegido es de PhotoCraft
   var marcadas = {}, traidas = {}, zona = [300, 0]; // `zona`: tamaño que da EffectCraft al panel
 
-  var nombre = ui.add("statictext", undefined, "Ningún archivo elegido", { name: "archivo" });
+  var nombre = ui.add("statictext", undefined, "", { name: "archivo" });
   D.cabecera(nombre);
   nombre.alto = function () { return 56; };
 
+  var rotulos = []; // [control, título, descripción] sin traducir: textos() los pone en el idioma actual
   function barra(alto) {
     var g = ui.add("group");
     g.alignChildren = ["fill", "fill"];
@@ -900,8 +1076,8 @@ var BridgeCraft = BridgeCraft || {};
     return g;
   }
   function boton(barra, tipo, clave, titulo, ayuda, f, estilo) {
-    var b = barra.add(tipo, undefined, titulo, { name: clave });
-    b.helpTip = ayuda;
+    var b = barra.add(tipo, undefined, "", { name: clave });
+    rotulos.push([b, titulo, ayuda]);
     b.onClick = accion(f);
     D.boton(b, estilo);
     return b;
@@ -909,29 +1085,30 @@ var BridgeCraft = BridgeCraft || {};
   function sobrio(icono) { return function () { return { icono: icono, fondo: null, borde: D.GRIS, color: null }; }; }
 
   var principal = barra(46);
-  boton(principal, "button", "traerTodas", "Traer todas", "Traer todas: crea en EffectCraft todas las capas del archivo que aún no hayas traído.", function () { traer(null); },
+  boton(principal, "button", "traerTodas", /*T*/ "Traer todas", /*T*/ "Traer todas: crea en EffectCraft todas las capas del archivo que aún no hayas traído.", function () { traer(null); },
     function () { return { icono: "todas", fondo: D.VIOLETA, color: D.BLANCO }; });
-  boton(principal, "button", "traerSeleccion", "Traer selección", "Traer selección: crea solo las capas que tengan la casilla marcada.", function () { traer(elegidas()); },
+  boton(principal, "button", "traerSeleccion", /*T*/ "Traer selección", /*T*/ "Traer selección: crea solo las capas que tengan la casilla marcada.", function () { traer(elegidas()); },
     function () { var n = cuenta()[0]; return { icono: "seleccion", borde: n ? D.VIOLETA : D.GRIS, color: null, cuenta: n }; });
-  var bActualizar = boton(principal, "button", "actualizar", "Actualizar", "", actualizar,
+  var bActualizar = boton(principal, "button", "actualizar", /*T*/ "Actualizar", "", actualizar,
     function () { return { icono: "actualizar", fondo: D.VERDE, color: D.BLANCO }; });
 
   var menor = barra(30);
-  boton(menor, "button", "elegir", "Elegir archivo", "Elegir archivo: abre un documento guardado de VectorCraft o PhotoCraft.", elegir, sobrio("elegir"));
-  boton(menor, "button", "recargar", "Recargar", "Recargar la lista: vuelve a leer el archivo sin cambiar nada en tu composición.", function () { exigirArchivo(); cargar(); listo(); }, sobrio("recargar"));
-  var redondeadas = boton(menor, "checkbox", "redondeadas", "Estrellas redondeadas editables",
-    "Estrellas redondeadas editables: si está encendido, llegan como estrella con puntas y radios editables, con un redondeo aproximado. Apagado, llegan como trazado exacto.",
+  boton(menor, "button", "elegir", /*T*/ "Elegir archivo", /*T*/ "Elegir archivo: abre un documento guardado de VectorCraft o PhotoCraft.", elegir, sobrio("elegir"));
+  boton(menor, "button", "recargar", /*T*/ "Recargar", /*T*/ "Recargar la lista: vuelve a leer el archivo sin cambiar nada en tu composición.", function () { exigirArchivo(); cargar(); listo(); }, sobrio("recargar"));
+  var redondeadas = boton(menor, "checkbox", "redondeadas", /*T*/ "Estrellas redondeadas editables",
+    /*T*/ "Estrellas redondeadas editables: si está encendido, llegan como estrella con puntas y radios editables, con un redondeo aproximado. Apagado, llegan como trazado exacto.",
     function () { if (archivo && !foto) { cargar(); listo(); } },
     function () { return redondeadas.value ? { icono: "estrella", fondo: D.AMBAR, color: D.BLANCO } : sobrio("estrella")(); });
+  // Muestra el idioma actual; la descripción va en los dos, para quien no entienda el que hay.
+  var bIdioma = boton(menor, "button", "idioma", "", "", cambiarIdioma, function () { return { icono: "idioma", borde: D.GRIS, color: null, letras: BridgeCraft.idioma.toUpperCase() }; });
 
-  var estado = ui.add("statictext", undefined, "Elige un archivo de VectorCraft o PhotoCraft.", { name: "estado" });
+  var estado = ui.add("statictext", undefined, "", { name: "estado" });
   D.mensaje(estado);
   var avisos = ui.add("edittext", undefined, "", { name: "avisos", multiline: true, readonly: true });
-  avisos.helpTip = "Detalles de lo que llegó distinto o no se pudo traer.";
   avisos.alto = function (ancho) { return D.altoTexto(avisos, ancho); };
   avisos.visible = false;
-  var cabeza = ui.add("button", undefined, "Marcar todas", { name: "todas" });
-  cabeza.helpTip = "Marcar o desmarcar todas las capas de la lista.";
+  var cabeza = ui.add("button", undefined, "", { name: "todas" });
+  rotulos.push([cabeza, /*T*/ "Marcar todas", /*T*/ "Marcar o desmarcar todas las capas de la lista."]);
   cabeza.alto = function () { return 24; };
   cabeza.visible = false;
   D.todas(cabeza, cuenta);
@@ -979,25 +1156,40 @@ var BridgeCraft = BridgeCraft || {};
       ajustar();
     };
   }
-  function capas(n, uno, varias) { return n + " " + (n === 1 ? "capa " + uno : "capas " + varias); }
+  function textos() {
+    rotulos.forEach(function (r) { r[0].text = r[1] && T(r[1]); r[0].helpTip = r[2] && T(r[2]); });
+    bIdioma.helpTip = BridgeCraft.idioma === "es" ? "Switch to English / Cambiar a inglés" : "Cambiar a español / Switch to Spanish"; /* en los dos idiomas */
+    avisos.helpTip = T("Detalles de lo que llegó distinto o no se pudo traer.");
+    nombre.text = titulo || T("Ningún archivo elegido");
+    if (!archivo) decir("info", T("Elige un archivo de VectorCraft o PhotoCraft."), []);
+    ayudas();
+  }
+  function cambiarIdioma() {
+    BridgeCraft.cambiarIdioma();
+    textos();
+    if (archivo) { cargar(); listo(); }
+  }
   function decir(clase, texto, notas) {
     estado.clase = clase;
-    estado.text = texto + (notas.length ? " · " + notas.length + (notas.length === 1 ? " aviso" : " avisos") : "");
+    estado.text = texto + (notas.length ? " · " + (notas.length === 1 ? T("1 aviso") : T("{0} avisos", notas.length)) : "");
     avisos.text = notas.join("\n");
     avisos.visible = notas.length > 0;
   }
   function ayudas() {
     var n = cuenta()[0];
-    bActualizar.helpTip = "Actualizar: vuelve a leer el archivo y pone al día " + (foto ? "los píxeles del documento" : n ? (n === 1 ? "la capa marcada" : "las " + n + " capas marcadas") + " que ya trajiste" : "todas las capas que ya trajiste") + ", sin tocar tu animación.";
+    bActualizar.helpTip = foto ? T("Actualizar: vuelve a leer el archivo y pone al día los píxeles del documento, sin tocar tu animación.") :
+      n > 1 ? T("Actualizar: vuelve a leer el archivo y pone al día las {0} capas marcadas que ya trajiste, sin tocar tu animación.", n) :
+      n ? T("Actualizar: vuelve a leer el archivo y pone al día la capa marcada que ya trajiste, sin tocar tu animación.") :
+      T("Actualizar: vuelve a leer el archivo y pone al día todas las capas que ya trajiste, sin tocar tu animación.");
   }
-  function exigirArchivo() { if (!archivo) throw new Error("Elige un archivo primero."); }
+  function exigirArchivo() { if (!archivo) throw new Error(T("Elige un archivo primero.")); }
 
   // --- Archivo y lista -------------------------------------------------------------------------
   function elegir() {
-    var f = File.openDialog("Elegir un archivo de VectorCraft o PhotoCraft", "VectorCraft y PhotoCraft:*.vectorcraft;*.pcraft");
+    var f = File.openDialog(T("Elegir un archivo de VectorCraft o PhotoCraft"), T("VectorCraft y PhotoCraft") + ":*.vectorcraft;*.pcraft");
     if (!f) return;
-    archivo = null; conv = null; marcadas = {}; vaciar(); nombre.text = f.name;
-    if (!/\.(vectorcraft|pcraft)$/i.test(f.name)) throw new Error("Elige un archivo .vectorcraft o .pcraft.");
+    archivo = null; conv = null; marcadas = {}; vaciar(); nombre.text = titulo = f.name;
+    if (!/\.(vectorcraft|pcraft)$/i.test(f.name)) throw new Error(T("Elige un archivo .vectorcraft o .pcraft."));
     foto = /\.pcraft$/i.test(f.name);
     archivo = f;
     try { cargar(); } catch (e) { archivo = null; throw e; }
@@ -1006,14 +1198,14 @@ var BridgeCraft = BridgeCraft || {};
   function existe() {
     var hay = false;
     try { hay = archivo.exists; } catch (e) {}
-    if (!hay) throw new Error("No se encuentra el archivo o no hay permiso para leerlo. Vuelve a elegirlo.");
+    if (!hay) throw new Error(T("No se encuentra el archivo o no hay permiso para leerlo. Vuelve a elegirlo."));
   }
   // Lee y convierte todo antes de cambiar nada: si falla, se conserva lo que ya había.
   function cargar() {
     existe();
     if (!foto) {
       archivo.encoding = "BINARY";
-      if (!archivo.open("r")) throw new Error("No se puede abrir el archivo.");
+      if (!archivo.open("r")) throw new Error(T("No se puede abrir el archivo."));
       var datos;
       try { datos = archivo.read(); } finally { archivo.close(); }
       conv = BridgeCraft.convertir(BridgeCraft.leer(datos).documento, BridgeCraft.opciones(archivo.fsName, redondeadas.value));
@@ -1033,23 +1225,23 @@ var BridgeCraft = BridgeCraft || {};
   function pintar() {
     vaciar();
     if (foto) {
-      lista.add("statictext", undefined, "Se importará el documento completo.");
+      lista.add("statictext", undefined, T("Se importará el documento completo."));
       return;
     }
     traidas = BridgeCraft.traidas(archivo.fsName);
     conv.capas.forEach(function (c) {
-      var ya = !!traidas[c.id], f = lista.add("checkbox", undefined, c.nombre + "  —  " + (ya ? "traída" : "nueva"));
+      var ya = !!traidas[c.id], f = lista.add("checkbox", undefined, c.nombre + "  —  " + (ya ? T("traída") : T("nueva")));
       f.idCapa = c.id;
       f.value = !!marcadas[c.id];
-      f.helpTip = c.nombre + (ya ? ": ya está en tu proyecto." : ": aún no está en tu proyecto.");
+      f.helpTip = ya ? T("{0}: ya está en tu proyecto.", c.nombre) : T("{0}: aún no está en tu proyecto.", c.nombre);
       f.onClick = function () { marcadas[c.id] = f.value; ayudas(); };
       D.fila(f, { nombre: c.nombre, colores: colores(c.grupos), traida: ya });
     });
     cabeza.visible = conv.capas.length > 0;
   }
   function listo() {
-    if (foto) decir("info", "Documento de PhotoCraft listo.", []);
-    else decir("info", capas(conv.capas.length, "lista", "listas"), conv.avisos);
+    if (foto) decir("info", T("Documento de PhotoCraft listo."), []);
+    else decir("info", conv.capas.length === 1 ? T("1 capa lista") : T("{0} capas listas", conv.capas.length), conv.avisos);
   }
   function filas() { return lista.children.filter(function (c) { return c.type === "checkbox"; }); }
   function cuenta() { var f = filas(); return [f.filter(function (c) { return c.value; }).length, f.length]; }
@@ -1062,15 +1254,15 @@ var BridgeCraft = BridgeCraft || {};
   function traer(ids) {
     exigirArchivo();
     if (foto) {
-      if (ids) throw new Error("Un documento de PhotoCraft se trae completo: usa Traer todas.");
+      if (ids) throw new Error(T("Un documento de PhotoCraft se trae completo: usa Traer todas."));
       return importar();
     }
-    if (ids && !ids.length) throw new Error("Marca al menos una capa de la lista, o usa Traer todas.");
+    if (ids && !ids.length) throw new Error(T("Marca al menos una capa de la lista, o usa Traer todas."));
     cargar();
     var r = BridgeCraft.traer(conv, archivo.fsName, ids);
     pintar();
-    if (!r.creadas) decir("info", "No se ha traído ninguna capa: ya estaban en el proyecto. Usa Actualizar.", []);
-    else decir("bien", capas(r.creadas, "traída", "traídas"), r.avisos.concat(avisosDe(ids)));
+    if (!r.creadas) decir("info", T("No se ha traído ninguna capa: ya estaban en el proyecto. Usa Actualizar."), []);
+    else decir("bien", r.creadas === 1 ? T("1 capa traída") : T("{0} capas traídas", r.creadas), r.avisos.concat(avisosDe(ids)));
   }
   function actualizar() {
     exigirArchivo();
@@ -1078,24 +1270,24 @@ var BridgeCraft = BridgeCraft || {};
     var ids = elegidas(), ya = BridgeCraft.traidas(archivo.fsName), hay = false;
     if (!ids.length) ids = null;
     for (var id in ya) if (!ids || ids.indexOf(Number(id)) >= 0) hay = true;
-    if (!hay) throw new Error(ids ? "Ninguna de las capas marcadas está en el proyecto. Pulsa Traer selección primero." : "Aún no hay capas de este archivo en el proyecto. Pulsa Traer todas primero.");
+    if (!hay) throw new Error(ids ? T("Ninguna de las capas marcadas está en el proyecto. Pulsa Traer selección primero.") : T("Aún no hay capas de este archivo en el proyecto. Pulsa Traer todas primero."));
     cargar();
     var r = BridgeCraft.actualizar(conv, archivo.fsName, ids);
     pintar();
-    decir("bien", capas(r.actualizadas, "actualizada", "actualizadas"), r.avisos.concat(avisosDe(ids)));
+    decir("bien", r.actualizadas === 1 ? T("1 capa actualizada") : T("{0} capas actualizadas", r.actualizadas), r.avisos.concat(avisosDe(ids)));
   }
 
   // --- PhotoCraft: el importador propio de EffectCraft -----------------------------------------
   function importar() {
     existe();
-    var notas = BridgeCraft.enUnPaso("BridgeCraft: Traer", function () {
+    var notas = BridgeCraft.enUnPaso(T("BridgeCraft: Traer"), function () {
       // La orden interna da también los avisos del importador.
       var r = __call("file.import", { paths: [archivo.fsName], importAs: "composition", sequence: false });
       if (r.errors && r.errors.length) throw new Error(r.errors.join("; "));
       app.project.itemByID(r.comps[0]).openInViewer();
       return r.warnings || [];
     });
-    decir("bien", "Documento importado como composición.", notas);
+    decir("bien", T("Documento importado como composición."), notas);
   }
   function recargarFoto() {
     var items = [], pr = app.project;
@@ -1103,14 +1295,14 @@ var BridgeCraft = BridgeCraft || {};
       var it = pr.item(i);
       if (it instanceof FootageItem && it.file && it.file.fsName === archivo.fsName) items.push(it.__id);
     }
-    if (!items.length) throw new Error("Este documento aún no está en el proyecto. Pulsa Traer todas primero.");
+    if (!items.length) throw new Error(T("Este documento aún no está en el proyecto. Pulsa Traer todas primero."));
     existe();
-    if (typeof __call !== "function") throw new Error("Usa File ▸ Reload Footage sobre las capas del documento.");
+    if (typeof __call !== "function") throw new Error(T("Usa File ▸ Reload Footage sobre las capas del documento."));
     __call("file.reloadFootage", { items: items });
-    decir("bien", "Píxeles recargados.", ["Las capas añadidas, quitadas o reordenadas en PhotoCraft no se reflejan: para eso, pulsa Traer todas e importa el documento otra vez."]);
+    decir("bien", T("Píxeles recargados."), [T("Las capas añadidas, quitadas o reordenadas en PhotoCraft no se reflejan: para eso, pulsa Traer todas e importa el documento otra vez.")]);
   }
 
-  ayudas();
+  textos();
   ajustar();
   if (!acoplado) { ui.center(); ui.show(); }
 })(this);

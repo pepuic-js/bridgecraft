@@ -1,6 +1,7 @@
 // Geometría: objetos de VectorCraft → figuras paramétricas o trazados.
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
   var K = 0.5522847498307936; // tirador de un cuarto de círculo
   var EPS = 1e-6;
 
@@ -133,7 +134,7 @@ var BridgeCraft = BridgeCraft || {};
       t = descomponer(live.xf, [0, 0]);
       if (!t) return null;
       if (redondeada && !(opciones.estrellasRedondeadas && redondas(live))) {
-        avisos.push("tiene puntas redondeadas y llega como trazado exacto");
+        avisos.push(T("tiene puntas redondeadas y llega como trazado exacto"));
         return null;
       }
       var igual = Math.abs(t.sx - t.sy) < 1e-4 * t.sx, f = igual ? t.sx : 1, media = Math.sqrt(t.sx * t.sy);
@@ -143,7 +144,7 @@ var BridgeCraft = BridgeCraft || {};
         redondeoExterno: redondeada ? redondeo(live, 0, media) : 0,
         redondeoInterno: redondeada && !pol ? redondeo(live, 1, media) : 0,
       };
-      if (redondeada) avisos.push("tiene puntas redondeadas: el redondeo es aproximado");
+      if (redondeada) avisos.push(T("tiene puntas redondeadas: el redondeo es aproximado"));
       e = igual ? [100, 100] : [t.sx * 100, t.sy * 100];
       return { geometria: g, transform: { posicion: t.posicion, escala: e, rotacion: t.rotacion }, aproximada: redondeada };
     } else return null;
@@ -161,7 +162,7 @@ var BridgeCraft = BridgeCraft || {};
       var p = parametrica(live, opciones || {}, avisos);
       if (p && (p.aproximada || parecidos(contorno(p.geometria, p.transform), aplanar(geometrias[0]))))
         return { geometrias: [p.geometria], transform: p.transform, avisos: avisos };
-      if (p) avisos.push("no coincide con sus parámetros y llega como trazado");
+      if (p) avisos.push(T("no coincide con sus parámetros y llega como trazado"));
     }
     return { geometrias: geometrias, transform: null, avisos: avisos };
   };

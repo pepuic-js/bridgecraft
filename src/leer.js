@@ -1,9 +1,10 @@
 // Bytes de un .vectorcraft (un carácter por byte) → documento validado.
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
   var VERSION_MAXIMA = 5;
   var SEPARADOR = "\n\0VCBLOBS\0"; // lo que VectorCraft escribe entre el JSON y los datos binarios
-  var INVALIDO = "El archivo no es un archivo de VectorCraft válido o está dañado.";
+  var INVALIDO = /*T*/ "El archivo no es un archivo de VectorCraft válido o está dañado.";
 
   function utf8(b) {
     var trozos = [], s = "", i = 0, n = b.length;
@@ -21,16 +22,16 @@ var BridgeCraft = BridgeCraft || {};
 
   BridgeCraft.leer = function (binario) {
     if (binario.charCodeAt(0) === 0x1f && binario.charCodeAt(1) === 0x8b)
-      throw new Error("El archivo está comprimido. Guárdalo en VectorCraft sin compresión e inténtalo de nuevo.");
+      throw new Error(T("El archivo está comprimido. Guárdalo en VectorCraft sin compresión e inténtalo de nuevo."));
     var corte = binario.indexOf(SEPARADOR);
     var json = corte < 0 ? binario : binario.slice(0, corte);
     var d;
     // El recorrido byte a byte solo hace falta si hay caracteres fuera de ASCII.
-    try { d = JSON.parse(/[\x80-\xff]/.test(json) ? utf8(json) : json); } catch (e) { throw new Error(INVALIDO); }
-    if (!d || (d.format !== "vectorcraft" && d.format !== "drawcraft") || typeof d.version !== "number") throw new Error(INVALIDO);
+    try { d = JSON.parse(/[\x80-\xff]/.test(json) ? utf8(json) : json); } catch (e) { throw new Error(T(INVALIDO)); }
+    if (!d || (d.format !== "vectorcraft" && d.format !== "drawcraft") || typeof d.version !== "number") throw new Error(T(INVALIDO));
     if (d.version > VERSION_MAXIMA)
-      throw new Error("El archivo usa la versión " + d.version + " del formato de VectorCraft; este panel admite hasta la " + VERSION_MAXIMA + ".");
-    if (!d.document || !Array.isArray(d.document.layers)) throw new Error(INVALIDO);
+      throw new Error(T("El archivo usa la versión {0} del formato de VectorCraft; este panel admite hasta la {1}.", d.version, VERSION_MAXIMA));
+    if (!d.document || !Array.isArray(d.document.layers)) throw new Error(T(INVALIDO));
     return { version: d.version, documento: d.document };
   };
 })();

@@ -12,6 +12,7 @@ file → leer → convertir (figuras, pintura) → escribir → EffectCraft laye
 
 | Module | Role |
 |---|---|
+| `src/idioma.js` | Language detection, the `T()` function and the English dictionary |
 | `src/leer.js` | Reads the document and rejects unsupported files |
 | `src/figuras.js` | Geometry: recognises live shapes and converts paths |
 | `src/pintura.js` | Fills, strokes, dashes, gradients and colour conversion |
@@ -34,6 +35,8 @@ All modules share one global object, `BridgeCraft`.
 
 **Object structure.** Each object becomes a group holding a subgroup with the shape and its transform, and its fills and strokes outside that subgroup. An uneven scale therefore does not distort the stroke.
 
+**Language.** Spanish text in the code is the key, and `src/idioma.js` holds the English version. Write visible text as `T("…", values)`, or mark it with `/*T*/` if it is translated later. The tests fail if a text has no translation, a translation is unused, or Spanish text is left outside `T()`. The language comes from the `general.language` setting, because `app.isoLanguage` always returns `en_US` in EffectCraft 0.27.
+
 **Panel drawing.** Icons are drawn as vector strokes in `onDraw`, so the panel needs no image files. EffectCraft redraws every control after each event, so rows use few points and shapes are cached. Widths are set explicitly because EffectCraft would otherwise size buttons by their hidden text.
 
 ## Tests
@@ -41,6 +44,7 @@ All modules share one global object, `BridgeCraft`.
 `pruebas/` uses Node's built-in test runner. Set `EFFECTCRAFT_CLI` to the path of `effectcraft-cli`; it is included in the EffectCraft package.
 
 - `leer`, `figuras`, `pintura`, `convertir`: conversion without the app.
+- `idioma`: translations, detection and the language button.
 - `escribir`: layers created and updated inside `effectcraft-cli`.
 - `panel`: the real panel, driven control by control.
 

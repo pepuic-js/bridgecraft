@@ -5,6 +5,7 @@
 // vez es mucho más rápido que propiedad a propiedad.
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
   var MARCA = "bridgecraft:1|", MARCA_ANTERIOR = "puente-craft:1|"; // la anterior, de cuando el panel se llamaba Puente Craft: solo se lee
   var FUSION = { Normal: 0, Darken: 3, Multiply: 4, ColorBurn: 5, Lighten: 10, Screen: 11, ColorDodge: 12, Overlay: 16, SoftLight: 17, HardLight: 18, Difference: 23, Exclusion: 25, Hue: 28, Saturation: 29, Color: 30, Luminosity: 31 };
 
@@ -47,7 +48,7 @@ var BridgeCraft = BridgeCraft || {};
     var t = g.transform || { posicion: [0, 0], escala: [100, 100], rotacion: 0 };
     // La figura va en su propio grupo para que su escala no deforme el trazo.
     n.hijos = [{
-      tipo: "group", nombre: "Figura", id: 0, hijos: g.geometrias.map(nodoFigura),
+      tipo: "group", nombre: T("Figura"), id: 0, hijos: g.geometrias.map(nodoFigura),
       valores: { "transform/position": t.posicion, "transform/scale": t.escala, "transform/rotation": t.rotacion },
     }].concat(g.pinturas.map(function (p) { return nodoPintura(p, g.parImpar); }));
     return n;
@@ -117,7 +118,7 @@ var BridgeCraft = BridgeCraft || {};
       for (var k in n.valores) {
         var p = enRuta(real, k);
         if (mismos(p.value, n.valores[k])) continue;
-        if (animada(p)) avisar("«" + p.name + "» de «" + real.name + "» está animada y no se ha cambiado");
+        if (animada(p)) avisar(T("«{0}» de «{1}» está animada y no se ha cambiado", p.name, real.name));
         else pedir(l, "prop.set", { prop: p.uid, value: n.valores[k] });
       }
       if (n.tipo === "group") cambiar(l, hijo(real, "contents"), n.hijos, avisar);
@@ -160,7 +161,7 @@ var BridgeCraft = BridgeCraft || {};
 
   // Ejecuta `f` como un solo paso de Deshacer; si falla, deja el proyecto como estaba.
   BridgeCraft.enUnPaso = function (nombre, f) {
-    if (typeof __call !== "function") throw new Error("Esta versión de EffectCraft no es compatible con BridgeCraft.");
+    if (typeof __call !== "function") throw new Error(T("Esta versión de EffectCraft no es compatible con BridgeCraft."));
     var antes = estado(), error = null, r;
     app.beginUndoGroup(nombre);
     try { r = f(); } catch (e) { error = e; }
@@ -195,7 +196,7 @@ var BridgeCraft = BridgeCraft || {};
   BridgeCraft.traer = function (conv, origen, ids) {
     var ya = BridgeCraft.traidas(origen), nuevas = elegidas(conv, ids).filter(function (c) { return !ya[c.id]; });
     if (!nuevas.length) return { creadas: 0, avisos: [] };
-    return BridgeCraft.enUnPaso("BridgeCraft: Traer", function () {
+    return BridgeCraft.enUnPaso(T("BridgeCraft: Traer"), function () {
       var comp = app.project.activeItem, presentes = {};
       if (!(comp instanceof CompItem)) {
         comp = app.project.items.addComp(origen.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, "") || "BridgeCraft", conv.ancho, conv.alto, 1, 10, 30);
@@ -224,33 +225,36 @@ var BridgeCraft = BridgeCraft || {};
   // Propiedades de la capa: se sigue a VectorCraft mientras no las hayas cambiado aquí. La
   // opacidad pertenece a la transformación, que nunca se toca: solo se avisa.
   function capaAlDia(l, m, c, diga) {
-    function seguir(antes, ahora, actual, poner, que) {
+    function seguir(antes, ahora, actual, poner, conflicto) {
       if (antes === ahora || actual === ahora) return;
       if (actual === antes) poner(ahora);
-      else diga(que + " cambió en VectorCraft, pero la modificaste aquí; se conserva la tuya");
+      else diga(conflicto);
     }
     if (l.name === m.nombre && l.name !== c.nombre) l.name = c.nombre;
-    seguir(m.visible, c.visible, l.enabled, function (v) { l.enabled = v; }, "la visibilidad");
-    seguir(modo(m.fusion), modo(c.fusion), l.blendingMode, function (v) { l.blendingMode = v; }, "el modo de fusión");
+    seguir(m.visible, c.visible, l.enabled, function (v) { l.enabled = v; }, T("la visibilidad cambió en VectorCraft, pero la modificaste aquí; se conserva la tuya"));
+    seguir(modo(m.fusion), modo(c.fusion), l.blendingMode, function (v) { l.blendingMode = v; }, T("el modo de fusión cambió en VectorCraft, pero lo modificaste aquí; se conserva el tuyo"));
     if (Math.abs(m.opacidad - c.opacidad) < 1e-6) return m.opacidad;
     if (l.opacity.numKeys === 0 && Math.abs(l.opacity.value - c.opacidad) < 0.01) return c.opacidad;
-    diga("su opacidad pasó a " + Math.round(c.opacidad) + " % en VectorCraft; la de la capa no se toca, ajústala tú");
+    diga(T("su opacidad pasó a {0} % en VectorCraft; la de la capa no se toca, ajústala tú", Math.round(c.opacidad)));
     return m.opacidad;
   }
+
+  function sinNombre(n, id) { return n === "Capa " + id || n === "Layer " + id; }
 
   BridgeCraft.actualizar = function (conv, origen, ids) {
     var avisar = reunir(), ya = BridgeCraft.traidas(origen), presentes = {}, n = 0;
     conv.capas.forEach(function (c) { presentes[c.id] = true; });
     for (var id in ya) if (!presentes[id] && (!ids || ids.indexOf(Number(id)) >= 0))
-      avisar("«" + ya[id][0].capa.name + "» ya no está en el archivo o quedó vacía; se conserva sin cambios.");
-    return BridgeCraft.enUnPaso("BridgeCraft: Actualizar", function () {
+      avisar(T("«{0}» ya no está en el archivo o quedó vacía; se conserva sin cambios.", ya[id][0].capa.name));
+    return BridgeCraft.enUnPaso(T("BridgeCraft: Actualizar"), function () {
       elegidas(conv, ids).forEach(function (c) {
         (ya[c.id] || []).forEach(function (t) {
           var l = t.capa, m = t.marca, nodos = c.grupos.map(nodoGrupo), real = raiz(l);
-          function diga(x) { avisar("«" + c.nombre + "»: " + x + "."); }
+          if (sinNombre(m.nombre, c.id) && sinNombre(c.nombre, c.id)) c.nombre = m.nombre; // solo cambió el idioma
+          function diga(x) { avisar(T("«{0}»: {1}.", c.nombre, x)); }
           var igual = resumen(firma(nodos)) === m.firma && resumen(objetos(nodos)) === m.objetos;
-          if (resumen(firmaReal(real)) !== m.firma) { diga("tiene formas añadidas, quitadas o reordenadas a mano y no se ha cambiado"); return; }
-          if (!igual && hayAnimacion(real)) { diga("cambió de estructura y tiene animación dentro de las formas; no se ha cambiado"); return; }
+          if (resumen(firmaReal(real)) !== m.firma) { diga(T("tiene formas añadidas, quitadas o reordenadas a mano y no se ha cambiado")); return; }
+          if (!igual && hayAnimacion(real)) { diga(T("cambió de estructura y tiene animación dentro de las formas; no se ha cambiado")); return; }
           var bloqueada = l.locked;
           if (bloqueada) l.locked = false;
           if (igual) cambiar(l, real, nodos, diga);

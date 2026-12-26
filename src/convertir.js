@@ -2,7 +2,11 @@
 // Las coordenadas quedan medidas desde la esquina de la primera mesa de trabajo.
 var BridgeCraft = BridgeCraft || {};
 (function () {
-  var TIPOS = { text: "texto", image: "imagen", symbolinstance: "símbolo", mesh: "malla de degradado", blend: "fusión de objetos", envelope: "envolvente", graph: "gráfico" };
+  var T = BridgeCraft.T;
+  var TIPOS = {
+    text: /*T*/ "texto omitido", image: /*T*/ "imagen omitida", symbolinstance: /*T*/ "símbolo omitido", mesh: /*T*/ "malla de degradado omitida",
+    blend: /*T*/ "fusión de objetos omitida", envelope: /*T*/ "envolvente omitida", graph: /*T*/ "gráfico omitido",
+  };
 
   function mesa(documento) {
     var r = documento.artboards && documento.artboards[0] && documento.artboards[0].rect;
@@ -22,27 +26,27 @@ var BridgeCraft = BridgeCraft || {};
     var m = mesa(documento), origen = [m[0], m[1]], avisos = [];
 
     function capa(nodo) {
-      var nombre = nodo.name || "Capa " + nodo.id, propios = [], redondeadas = !!opciones.estrellasRedondeadas, caja = [Infinity, Infinity, -Infinity, -Infinity];
+      var nombre = nodo.name || T("Capa {0}", nodo.id), propios = [], redondeadas = !!opciones.estrellasRedondeadas, caja = [Infinity, Infinity, -Infinity, -Infinity];
       if (opciones.porCapa && opciones.porCapa[nodo.id] !== undefined) redondeadas = opciones.porCapa[nodo.id];
       function avisar(objeto, texto) {
-        var t = "«" + nombre + "»" + (objeto && objeto !== nombre ? " › " + objeto : "") + ": " + texto + ".";
+        var t = objeto && objeto !== nombre ? T("«{0}» › {1}: {2}.", nombre, objeto, texto) : T("«{0}»: {1}.", nombre, texto);
         if (propios.indexOf(t) < 0) propios.push(t);
       }
 
       function objeto(n) {
         var k = n.kind, tipo = k.type, etiqueta = n.name || "";
         if (k.guide) return null;
-        if (n.visible === false) { avisar(etiqueta, "objeto oculto omitido"); return null; }
-        if (n.mask) { avisar(etiqueta, "objeto con máscara de opacidad omitido"); return null; }
+        if (n.visible === false) { avisar(etiqueta, T("objeto oculto omitido")); return null; }
+        if (n.mask) { avisar(etiqueta, T("objeto con máscara de opacidad omitido")); return null; }
         var contenedor = tipo === "group" || tipo === "layer";
-        if (contenedor && k.clip) { avisar(etiqueta, "grupo con máscara de recorte omitido"); return null; }
-        if (n.compound_shape) { avisar(etiqueta, "forma compuesta en vivo omitida; expándela en VectorCraft"); return null; }
-        if (!contenedor && tipo !== "path" && tipo !== "compound") { avisar(etiqueta, (TIPOS[tipo] || tipo) + " omitido"); return null; }
+        if (contenedor && k.clip) { avisar(etiqueta, T("grupo con máscara de recorte omitido")); return null; }
+        if (n.compound_shape) { avisar(etiqueta, T("forma compuesta en vivo omitida; expándela en VectorCraft")); return null; }
+        if (!contenedor && tipo !== "path" && tipo !== "compound") { avisar(etiqueta, TIPOS[tipo] ? T(TIPOS[tipo]) : T("{0} omitido", tipo)); return null; }
         var ap = n.appearance || {};
-        if (ap.effects && ap.effects.length) avisar(etiqueta, "efecto omitido");
+        if (ap.effects && ap.effects.length) avisar(etiqueta, T("efecto omitido"));
         var g = { id: n.id, nombre: etiqueta, opacidad: porciento(n.opacity), fusion: n.blend || "Normal", parImpar: k.rule === "EvenOdd", transform: null, geometrias: [], pinturas: [], hijos: [] };
         if (contenedor) {
-          if (ap.items && ap.items.length) avisar(etiqueta, "relleno o trazo aplicado al grupo omitido");
+          if (ap.items && ap.items.length) avisar(etiqueta, T("relleno o trazo aplicado al grupo omitido"));
           g.hijos = hijos(k.children);
           if (!g.hijos.length) return null;
           g.nombre = g.nombre || "Grupo";
@@ -62,21 +66,21 @@ var BridgeCraft = BridgeCraft || {};
         else g.geometrias.forEach(function (x) { x.vertices = x.vertices.map(function (v) { return mover(v, origen); }); });
         p.pinturas.forEach(function (x) { if (x.inicio) { x.inicio = mover(x.inicio, origen); x.fin = mover(x.fin, origen); } });
         g.pinturas = p.pinturas;
-        g.nombre = g.nombre || { rect: "Rectángulo", ellipse: "Elipse", star: "Estrella", path: "Trazado" }[g.geometrias[0].tipo];
+        g.nombre = g.nombre || T({ rect: /*T*/ "Rectángulo", ellipse: /*T*/ "Elipse", star: /*T*/ "Estrella", path: /*T*/ "Trazado" }[g.geometrias[0].tipo]);
         return g;
       }
       function hijos(lista) { return (lista || []).map(objeto).filter(Boolean).reverse(); }
 
       var k = nodo.kind, omitida = null, grupos = [];
-      if (k.type !== "layer") omitida = "elemento fuera de una capa omitido";
-      else if (k.template) omitida = "capa de plantilla omitida";
-      else if (k.clip) omitida = "capa con máscara de recorte omitida";
-      else if (nodo.mask) omitida = "capa con máscara de opacidad omitida";
+      if (k.type !== "layer") omitida = T("elemento fuera de una capa omitido");
+      else if (k.template) omitida = T("capa de plantilla omitida");
+      else if (k.clip) omitida = T("capa con máscara de recorte omitida");
+      else if (nodo.mask) omitida = T("capa con máscara de opacidad omitida");
       else {
         var ap = nodo.appearance || {};
-        if ((ap.items && ap.items.length) || (ap.effects && ap.effects.length)) avisar("", "apariencia aplicada a la capa omitida");
+        if ((ap.items && ap.items.length) || (ap.effects && ap.effects.length)) avisar("", T("apariencia aplicada a la capa omitida"));
         grupos = hijos(k.children);
-        if (!grupos.length) omitida = "capa vacía o sin nada que traer";
+        if (!grupos.length) omitida = T("capa vacía o sin nada que traer");
       }
       if (omitida) avisar("", omitida);
       // EffectCraft aplica la opacidad de un grupo a cada pintura por separado e ignora su fusión:
@@ -90,9 +94,9 @@ var BridgeCraft = BridgeCraft || {};
       (function repasar(lista) {
         lista.forEach(function (g) {
           if (g.pinturas.length === 1) subirFusion(g, g.pinturas[0]);
-          if (g.fusion !== "Normal") avisar(g.nombre, "su modo de fusión (" + g.fusion + ") no tiene efecto en EffectCraft");
-          if (g.opacidad < 100 && pintados(g) > 1) avisar(g.nombre, "su opacidad se aplica a cada relleno y trazo por separado; donde se solapan se verá distinto");
-          if (g.pinturas.some(function (p) { return p.fusion !== "Normal"; })) avisar(g.nombre, "su modo de fusión solo mezcla dentro de esta capa");
+          if (g.fusion !== "Normal") avisar(g.nombre, T("su modo de fusión ({0}) no tiene efecto en EffectCraft", g.fusion));
+          if (g.opacidad < 100 && pintados(g) > 1) avisar(g.nombre, T("su opacidad se aplica a cada relleno y trazo por separado; donde se solapan se verá distinto"));
+          if (g.pinturas.some(function (p) { return p.fusion !== "Normal"; })) avisar(g.nombre, T("su modo de fusión solo mezcla dentro de esta capa"));
           repasar(g.hijos);
         });
       })(grupos);

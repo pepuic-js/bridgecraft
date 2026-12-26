@@ -1,6 +1,7 @@
 // Iconos y piezas visuales del panel, dibujados con trazos (sin imágenes externas).
 var BridgeCraft = BridgeCraft || {};
 (function () {
+  var T = BridgeCraft.T;
   var VIOLETA = [0.49, 0.36, 0.98], VERDE = [0.06, 0.65, 0.53], AMBAR = [0.96, 0.62, 0.12], ROJO = [0.9, 0.3, 0.32], BLANCO = [1, 1, 1, 1], GRIS = [0.5, 0.5, 0.5];
   function alfa(c, a) { return [c[0], c[1], c[2], a]; }
   function mezcla(c, d, t) { return [0, 1, 2].map(function (i) { return c[i] + (d[i] - c[i]) * t; }).concat(1); }
@@ -46,6 +47,8 @@ var BridgeCraft = BridgeCraft || {};
     // Una casilla marcada y la flecha que la trae.
     seleccion: [[[13, 7], [2.5, 7], [2.5, 21.5], [17, 21.5], [17, 15]], [[5.8, 14], [9, 17.2], [14, 11.6]], [[19.5, 1.5], [19.5, 10.5]], [[16, 7.2], [19.5, 10.8], [23, 7.2]]],
     actualizar: [arco(12, 12, 8.5, 190, 325), arco(12, 12, 8.5, 10, 145), [[19.6, 2.2], [19.2, 7.4], [14, 7]], [[4.4, 21.8], [4.8, 16.6], [10, 17]]],
+    // Un globo terráqueo.
+    idioma: [arco(12, 12, 9.5, 0, 360), [[2.5, 12], [21.5, 12]], arco(12, 12, 9.5, 0, 360).map(function (p) { return [12 + (p[0] - 12) * 0.42, p[1]]; })],
     check: [CHECK],
     info: [[[12, 10.5], [12, 18]], [[12, 5.4], [12, 7]]],
     alerta: [[[12, 5], [12, 13.5]], [[12, 17], [12, 18.6]]],
@@ -72,7 +75,7 @@ var BridgeCraft = BridgeCraft || {};
     return r.concat(l);
   }
 
-  // Botón de icono. `estilo()` devuelve {icono, fondo, borde, color, cuenta}; se consulta al dibujar.
+  // Botón de icono. `estilo()` devuelve {icono, fondo, borde, color, cuenta, letras}; se consulta al dibujar.
   function boton(b, estilo) {
     b.addEventListener("mouseover", function () { b.encima = true; });
     b.addEventListener("mouseout", function () { b.encima = false; });
@@ -80,8 +83,9 @@ var BridgeCraft = BridgeCraft || {};
       var g = this.graphics, w = this.size.width, h = this.size.height, e = estilo(), fondo = e.fondo;
       if (b.encima) fondo = fondo && (fondo[3] === undefined || fondo[3] === 1) ? mezcla(fondo, [1, 1, 1], 0.18) : alfa(e.borde || GRIS, 0.32);
       caja(g, 0, 0, w, h, 9, fondo, e.borde && alfa(e.borde, b.encima ? 1 : 0.7));
-      var lado = h >= 40 ? 26 : 18, x = (w - lado) / 2 - (e.cuenta ? 9 : 0);
+      var lado = h >= 40 ? 26 : 18, x = (w - lado) / 2 - (e.cuenta ? 9 : e.letras ? 10 : 0);
       icono(g, e.icono, x, (h - lado) / 2, lado, e.color, h >= 40 ? 2 : 1.6);
+      if (e.letras) g.drawString(e.letras, pluma(g, e.color, 1), x + lado + 5, h / 2 - 7, { size: 11 });
       if (e.cuenta) {
         var t = String(e.cuenta), a = 12 + t.length * 7;
         caja(g, x + lado + 6, h / 2 - 9, a, 18, 9, alfa(VIOLETA, 1));
@@ -99,7 +103,7 @@ var BridgeCraft = BridgeCraft || {};
   function fila(c, f) {
     var corto, medido;
     c.onDraw = function () {
-      var g = this.graphics, w = this.size.width, h = this.size.height, pildora = f.traida ? "traída" : "nueva", color = f.traida ? VERDE : AMBAR;
+      var g = this.graphics, w = this.size.width, h = this.size.height, pildora = f.traida ? T("traída") : T("nueva"), color = f.traida ? VERDE : AMBAR;
       caja(g, 0, 0, w, h, 6, c.value ? alfa(VIOLETA, 0.22) : alfa(GRIS, 0.08));
       casilla(g, 8, h / 2 - 8, c.value);
       f.colores.forEach(function (k, i) {
@@ -151,7 +155,7 @@ var BridgeCraft = BridgeCraft || {};
     c.onDraw = function () {
       var g = this.graphics, h = this.size.height, n = cuenta();
       casilla(g, 8, h / 2 - 8, n[0] === 0 ? false : n[0] === n[1] ? true : "parte");
-      g.drawString(n[0] ? n[0] + " de " + n[1] + " marcadas" : n[1] + " capas", pluma(g, null, 1), 33, h / 2 - 8);
+      g.drawString(n[0] ? T("{0} de {1} marcadas", n[0], n[1]) : T("{0} capas", n[1]), pluma(g, null, 1), 33, h / 2 - 8);
     };
   }
 

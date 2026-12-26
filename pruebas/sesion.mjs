@@ -25,9 +25,9 @@ function ayudante(DIR) {
   };
   return p;
 }
-export function conPanel(preparar, guion, cambios = []) {
+export function conPanel(preparar, guion, cambios = [], antes = 'app.settings.saveSetting("BridgeCraft", "idioma", "es");') { // `antes`: código previo a abrir el panel
   const dir = carpeta(), f = join(dir, "panel.jsx"); preparar(dir);
-  writeFileSync(f, `var __p = (${ayudante})(${JSON.stringify(dir)});\n${panel()}\n__p.abrir();\n(${guion})(__p);\n"bien";`);
+  writeFileSync(f, `var __p = (${ayudante})(${JSON.stringify(dir)});\n${antes}\n${panel()}\n__p.abrir();\n(${guion})(__p);\n"bien";`);
   return new Promise((si, no) => {
     const h = spawn(CLI, ["script", f], { cwd: dir, env: { ...process.env, EFFECTCRAFT_CONFIG_DIR: join(dir, "cfg") } }); let s = "", i = 0;
     h.stdout.on("data", (d) => (s += d)); h.stderr.on("data", (d) => (s += d));

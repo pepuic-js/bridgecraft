@@ -9,7 +9,7 @@ export function cli(args, dir = carpeta(), opc = {}) {
 // Ejecuta código con los módulos cargados; el valor de `return` vuelve como JSON.
 export function ejecutar(codigo, dir = carpeta()) {
   const f = join(dir, "prueba.jsx");
-  writeFileSync(f, ["leer", "figuras", "pintura", "convertir", "escribir"].map(fuente).join("\n") + `\nJSON.stringify((function(){${codigo}\n})());`);
+  writeFileSync(f, ["idioma", "leer", "figuras", "pintura", "convertir", "escribir"].map(fuente).join("\n") + `\nJSON.stringify((function(){${codigo}\n})());`);
   const s = cli(["script", f], dir).trim(); return JSON.parse(JSON.parse(s.slice(s.lastIndexOf("\n") + 1)));
 }
 // Trae un documento convertido y devuelve la ruta del fotograma 0 dibujado sobre transparente.

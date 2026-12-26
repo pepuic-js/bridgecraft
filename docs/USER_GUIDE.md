@@ -2,20 +2,31 @@
 
 ## Controls
 
-The panel's text is in Spanish. This table gives the label shown in each button's tooltip.
-
 | Icon | Tooltip | What it does |
 |---|---|---|
-| Layers with an arrow (purple) | Traer todas | Brings in every layer that is not in the project yet |
-| Checkbox with an arrow | Traer selección | Brings in only the ticked layers; the badge shows how many are ticked |
-| Two circular arrows (green) | Actualizar | Re-reads the file and updates the ticked layers you already brought in, or all of them if none are ticked |
-| Folder | Elegir archivo | Chooses a `.vectorcraft` or `.pcraft` file |
-| Circular arrow | Recargar | Re-reads the list without changing your composition |
-| Star | Estrellas redondeadas editables | Turns editable rounded stars on or off (see [Rounded stars](#rounded-stars)) |
+| Layers with an arrow (purple) | Import all | Brings in every layer that is not in the project yet |
+| Checkbox with an arrow | Import selection | Brings in only the ticked layers; the badge shows how many are ticked |
+| Two circular arrows (green) | Update | Re-reads the file and updates the ticked layers you already brought in, or all of them if none are ticked |
+| Folder | Choose file | Chooses a `.vectorcraft` or `.pcraft` file |
+| Circular arrow | Reload the list | Re-reads the list without changing your composition |
+| Star | Editable rounded stars | Turns editable rounded stars on or off (see [Rounded stars](#rounded-stars)) |
+| Globe | Switch to Spanish / English | Changes the panel's language; the letters show the current one |
 
-Each row in the list shows a checkbox, a colour swatch, the layer name and its state: **nueva** (not in the project yet) or **traída** (already brought in). The checkbox above the list ticks or unticks every layer.
+Each row in the list shows a checkbox, a colour swatch, the layer name and its state: **new** (not in the project yet) or **added** (already brought in). The checkbox above the list ticks or unticks every layer.
 
-The message box shows the result of the last action. If something was approximated or skipped, the details (*avisos*) appear below it.
+The message box shows the result of the last action. If something was approximated or skipped, the details appear below it.
+
+### Language
+
+The panel opens in Spanish if EffectCraft is set to **Español**, and in English otherwise.
+
+If EffectCraft's language is set to **Match System**, version 0.27 does not tell panels which language it is using, so BridgeCraft opens in English. Use the globe button if you prefer Spanish.
+
+BridgeCraft remembers what you choose with the button. Switching back to the language it detects makes it follow EffectCraft again. If you change EffectCraft's language, reopen the panel to pick it up.
+
+Changing the language does not rename layers already in your project.
+
+Warnings from EffectCraft's own PhotoCraft importer are shown as EffectCraft writes them.
 
 ## Bringing layers in
 
@@ -92,6 +103,6 @@ Measured on one machine:
 |---|---|
 | The file is reported as compressed | Save it again in VectorCraft without compression |
 | The format version is not supported | BridgeCraft reads VectorCraft format versions up to 5 |
-| "Marca al menos una capa…" | No layer is ticked. Tick one, or use the purple button |
+| "Tick at least one layer…" | No layer is ticked. Tick one, or use the purple button |
 | The file cannot be found or read | Choose it again with the folder icon |
 | The panel says EffectCraft is not compatible | BridgeCraft relies on internal functions of EffectCraft 0.27, which another version may not have. Your project is left unchanged |
