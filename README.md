@@ -52,3 +52,11 @@ EFFECTCRAFT_CLI=/path/to/effectcraft-cli node --test pruebas/
 ```
 
 The first command builds `dist/BridgeCraft.jsx`; the second runs the test suite against a real `effectcraft-cli`.
+
+## Sample character
+
+The character in the screenshot is included as [`Personaje Gris.vectorcraft`](pruebas/ejemplos/Personaje%20Gris.vectorcraft). Use it to try the panel; the tests use it too.
+
+## License
+
+[MIT](LICENSE) © 2026 Luis Sanchez. The license covers everything in this repository, including the sample character.

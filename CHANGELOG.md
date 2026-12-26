@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-26
+
+- Released under the MIT License. No changes to how the panel works.
+
 ## 1.0.0 — 2026-12-26
 
 First release.
