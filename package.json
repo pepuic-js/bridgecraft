@@ -1,0 +1,11 @@
+{
+  "name": "bridgecraft",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EffectCraft panel that brings in layers from VectorCraft and PhotoCraft files",
+  "type": "module",
+  "scripts": {
+    "build": "node construir.mjs",
+    "test": "node --test pruebas/"
+  }
+}

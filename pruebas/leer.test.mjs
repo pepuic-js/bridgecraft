@@ -1,0 +1,11 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { cargar, ejemplo } from "./cargar.mjs";
+const P = cargar("leer");
+const archivo = (version = 5, extra = {}) => Buffer.from(JSON.stringify({ format: "vectorcraft", version, document: { layers: [{ id: 1, name: "Nariz ñ 🎬 }\"" }], artboards: [] }, ...extra }, null, 1)).toString("latin1");
+test("lee_json_simple", () => { const r = P.leer(archivo()); assert.equal(r.version, 5); assert.equal(r.documento.layers[0].name, "Nariz ñ 🎬 }\""); });
+test("lee formato antiguo drawcraft", () => assert.equal(P.leer(archivo(2, { format: "drawcraft" })).version, 2));
+test("corta_datos_binarios", () => { let b = ""; for (let i = 0; i < 256; i++) b += String.fromCharCode(i);
+  assert.equal(P.leer(archivo() + "\n\0VCBLOBS\0" + b).documento.layers[0].name, "Nariz ñ 🎬 }\""); });
+test("rechaza_comprimido", () => assert.throws(() => P.leer("\x1f\x8b\x08abc"), /sin compresión/));
+test("rechaza_version_6", () => assert.throws(() => P.leer(archivo(6)), /versión 6/));
+test("rechaza_danado", () => { for (const m of [archivo().slice(0, 60), "{}", "", '{"format":"vectorcraft","version":5}', "null"]) assert.throws(() => P.leer(m), /no es un archivo de VectorCraft válido/); });
+test("lee el personaje", () => assert.equal(P.leer(ejemplo()).documento.layers.length, 20));
